@@ -46,6 +46,11 @@ for (const item of document.querySelectorAll('[data-film],[data-image]')) {
       elem.setAttribute('aria-label',title);
     } else {
       elem.alt = item.querySelector('img')?.alt || title;
+      elem.tabIndex = 0;
+      elem.setAttribute("role","button");
+      elem.setAttribute("aria-label","Attiva o disattiva lo zoom");
+      elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
+      elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
     }
     content.replaceChildren(elem);
     document.documentElement.classList.add('gallery');
@@ -78,3 +83,35 @@ for (const btn of document.querySelectorAll('.share')) btn.onclick = async () =>
     notify(document.execCommand('copy') ? 'Domanda copiata' : 'Copia il testo selezionato');
   }
 };
+
+// Un solo segnalibro per la raccolta, conservato nel browser.
+const key = 'Dubbio:segnalibro';
+const resume = find('#resume');
+const lines = Array.from(document.querySelectorAll('.chapter p'));
+function showBookmark() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    const link = Array.from(document.querySelectorAll('.episode [data-id]'))
+      .find(a => a.dataset.id === saved?.id);
+    if (!link || !Number.isInteger(saved.line) || saved.line < 1) return;
+    resume.href = link.href.split('#')[0]+'#riga-'+saved.line;
+    resume.textContent = 'Riprendi la lettura · '+link.textContent;
+    resume.hidden = false;
+  } catch {}
+}
+window.addEventListener('pageshow',showBookmark);
+let pending;
+function remember() {
+  const y = 52;
+  if (!lines.length || lines[0].getBoundingClientRect().top > y ||
+      lines.at(-1).getBoundingClientRect().bottom < y) return;
+  const line = lines.findLastIndex(p => p.getBoundingClientRect().top <= y)+1;
+  try {
+    localStorage.setItem(key, JSON.stringify({id:document.body.dataset.story,line}));
+  } catch {}
+}
+window.addEventListener('scroll',()=>{
+  clearTimeout(pending);
+  pending = setTimeout(remember,350);
+},{passive:true});
+window.addEventListener('pagehide',remember);
