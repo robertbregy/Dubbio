@@ -24,16 +24,30 @@
       ],
       "lettori": [
         [
-          "E se la foto la pubblicano i parenti?",
-          "Una madre racconta di aver aspettato la maggiore età del figlio prima di pubblicare una sua foto. La parte più difficile è stata convincere i parenti, che a ogni riunione di famiglia avevano già il telefono in mano."
+          "E adesso come lo dico alla nonna?",
+          "Una mamma mi scrive che cerca di limitare le foto di sua figlia. Ma allora, a voler essere coerenti, dovrebbe smettere di mandarle anche ai nonni, alle zie, alle amichette?",
+          "Mettermi contro i nonni a Natale sarebbe troppo persino per il gatto del post! Alla foto aggiungerei quattro parole. “Questa è per te.” Anzi, cinque. “Questa è solo per te.”"
         ],
         [
-          "Quanto costa pensarci due volte?",
-          "A Natale un lettore ha rispolverato la Polaroid. In famiglia hanno accettato di tenere le fotografie fuori dalla rete. L’unica riserva riguarda il prezzo delle pellicole."
+          "Il tavolo delle trattative",
+          "Una lettrice ha aspettato che suo figlio diventasse maggiorenne prima di pubblicarne una foto. Le battaglie più dure le ha fatte con i parenti, che pubblicavano ogni riunione di famiglia. Poi mi ha fatto notare che, a volte, nella foto ci finiscono anche i nonni. A loro insaputa.",
+          "E io che avevo dedicato un intero post a quello che la nonna avrebbe potuto fare con la foto del nipote. E se stavolta fosse il nipote a dover chiedere il permesso alla nonna?"
         ],
         [
-          "A chi volevamo farla vedere?",
-          "C’è chi si chiede perché ogni momento della vita debba diventare pubblico. Un altro lettore si domanda quanto pesino gli algoritmi quando il piacere di condividere qualcosa con qualcuno diventa il desiderio di farsi vedere da tutti."
+          "La colpa è dell’algoritmo?",
+          "C’è chi vede lo zampino degli algoritmi nel passaggio dalla condivisione all’esibizione. E chi si chiede se sia proprio indispensabile rendere pubblico ogni istante della propria vita.",
+          "Mi chiedo quante delle fotografie che scattiamo oggi scatteremmo ancora se sapessimo di non poterle pubblicare.",
+          "Quanto all’algoritmo, tra l’esibirsi e l’esibire i propri figli c’è di mezzo una scelta. E di quella rispondiamo noi."
+        ],
+        [
+          "Al primo o al quinto inoltro?",
+          "Io avevo chiesto dove fosse finita la foto al quinto inoltro. Qualcuno mi ha fatto notare che già al primo la foto può sfuggirci di mano. Un altro ha ricordato quanta energia dedichiamo a difendere la nostra sovranità digitale, salvo poi arrenderci alla prima chat di gruppo.",
+          "A me è rimasta in testa la questione di chi decide. Ci sono scelte che dobbiamo fare per i nostri figli. E altre che possiamo benissimo lasciare a loro. Anche se per conoscere la risposta ci toccherà aspettare qualche Natale."
+        ],
+        [
+          "Siamo davvero così in pochi?",
+          "Una lettrice teme che a pensarla così siamo rimasti in pochi.",
+          "Mi piace pensare che siamo più di quanto sembri. Del resto, come si fa a contare le fotografie che a Natale nessuno ha pubblicato?"
         ]
       ],
       "apertura": "Solo alla\nnonna?",
@@ -70,7 +84,15 @@
         "Ci ha pensato un bel po’.",
         "L’ho chiamato Dubbio."
       ],
-      "domanda_post": "«Papà, se la foto è mia, perché la scegli tu?»"
+      "domanda_post": "«Papà, se la foto è mia, perché la scegli tu?»",
+      "dialogo": {
+        "apertura": "A Natale uno di voi ha rispolverato la Polaroid. In famiglia hanno finalmente fatto pace con il Grinch delle foto online. Resta da trovare un accordo con chi stabilisce il prezzo delle pellicole.",
+        "risposta": "Il bello era che al quinto “inoltro” la fotografia era ancora a tavola, per poi tornare al mittente.",
+        "chiusura": "Un lettore mi ha fatto osservare che i figli ricevono la prima lezione di educazione digitale guardando come usiamo il telefono.",
+        "gatto": "Elio, se tuo figlio volesse mandare una tua foto nella chat della classe…",
+        "replica": "Prima dovrebbe chiedermelo!",
+        "finale": "Appunto."
+      }
     },
     {
       "id": "verifica-eta",
@@ -94,12 +116,14 @@
       ],
       "lettori": [
         [
-          "Quanto ci voleva per vedere un disegnino sul telefonino?",
-          "Un lettore ricorda il tempo che ci voleva per configurare il WAP. Una volta comparso il disegno, ci voleva ancora parecchia fantasia per capire che cosa rappresentassero quei pochi pixel."
+          "Il primo video e gli altri cinquanta",
+          "Lo stesso lettore mi fa notare che oggi, nel tempo che ci voleva per configurare il telefonino, un ragazzo può imbattersi in una quantità di contenuti che a noi era difficile persino immaginare.",
+          "Ammettiamo pure che il primo video sia andato a cercarselo lui. Gli altri cinquanta chi glieli ha proposti?"
         ],
         [
-          "Una volta entrati, chi decide quando ci si ferma?",
-          "Lo stesso lettore ci invita a guardare cosa succede dopo l’accesso. Finisce un video, ne parte un altro. E a chi di noi adulti non è capitato di rimanere lì a guardare anche quello?"
+          "E se fosse maggiorenne l’account?",
+          "Un lettore aspetta che gli chiedano di dimostrare di avere più di diciott’anni. Li ha già compiuti il suo account. E lui di consegnare un documento a un social non ha nessuna voglia.",
+          "L’account, purtroppo, non mi dice chi ha in mano il telefono. Ma se per entrare devo dimostrare di aver compiuto diciott’anni, perché dovrei anche dirti come mi chiamo?"
         ]
       ],
       "apertura": "Verifica\nla tua età.",
@@ -145,7 +169,15 @@
         "Dubbio ha guardato mio figlio.",
         "«Glielo dici tu?»"
       ],
-      "domanda_post": "«Per sapere se sei maggiorenne gli serve anche sapere quando compi gli anni?»"
+      "domanda_post": "«Per sapere se sei maggiorenne gli serve anche sapere quando compi gli anni?»",
+      "dialogo": {
+        "apertura": "Uno di voi si ricorda ancora la fatica che faceva per configurare il WAP sul telefonino. E, una volta comparso il disegnino, quanta fantasia ci voleva per capire che cosa rappresentassero quei quattro pixel.",
+        "risposta": "Allora facevamo una fatica del diavolo a connetterci. Oggi, e parlo anche per me, ne facciamo altrettanta a disconnetterci.",
+        "chiusura": "E mentre discutevamo di come verificare l’età di chi entra, Dubbio si è messo a guardare chi era già dentro.",
+        "gatto": "Elio, da quanto tempo stai guardando quel video?",
+        "replica": "Dura quindici secondi.",
+        "finale": "Te l’ho chiesto mezz’ora fa."
+      }
     }
   ]
 }

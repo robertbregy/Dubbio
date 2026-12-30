@@ -232,3 +232,21 @@ dialog::backdrop{background:#12110fed}
 .speaker{color:var(--red);font-weight:bold;margin-top:.25rem}
 .portraits article>p{grid-column:1/-1;font:1.13rem/1.6 var(--text)}
 @media(max-width:790px){.portraits{grid-template-columns:1fr}}
+
+/* Conversazioni a margine del racconto */
+.voices .opening{border-bottom:1px solid var(--ink);padding-bottom:2rem}
+.voices .answer{padding-left:1.25rem;border-left:3px solid var(--red)}
+.voices .answer b,.voices .banter b{display:block;font:700 .82rem/1.4 DM,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--red);margin-bottom:.45rem}
+.voices .answer p+p{margin-top:-.7rem}
+.voices .coda{margin-top:2rem}
+.voices .banter{display:flex;gap:1.1rem;padding:1.5rem;background:#f4eee4;border-radius:1rem}
+.voices .banter img{flex:none;align-self:flex-start;transform:rotate(-7deg)}
+.voices .banter p{margin-bottom:1.1rem}
+.voices .banter b:nth-of-type(2){color:var(--muted)}
+.voices .banter p:last-child{margin:0;font:700 1.55rem/1.2 var(--title);letter-spacing:-.03em}
+@media(max-width:500px){
+  .voices .banter{padding:1.1rem;gap:.7rem}
+  .voices .banter img{width:2.4rem}
+  .voices .answer{padding-left:.9rem}
+  .voices .list p{font-size:1.06rem;max-width:100%}
+}

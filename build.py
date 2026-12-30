@@ -72,10 +72,28 @@ def adjacent(i,step):
     direction="← Precedente" if step<0 else "Successivo →"
     return f'<a class="turn" href="{other["id"]}.html?v=elio#testo">{thumb(other)}<span>{direction}<b>{title(other)}</b></span></a>'
 
+def conversation(p):
+    def exchange(row):
+        topic, opening, *reply = row
+        paragraphs = ''.join(f'<p>{e(t)}</p>' for t in reply)
+        return f'<details><summary>{e(topic)}</summary><p>{e(opening)}</p><div class="answer"><b>Robert</b>{paragraphs}</div></details>'
+    threads = ''.join(exchange(row) for row in p['lettori'])
+    notes = p.get('dialogo')
+    if not notes:
+        return threads
+    return f'''<div class="opening"><p>{e(notes['apertura'])}</p>
+    <div class="answer"><b>Robert</b><blockquote>{e(notes['risposta'])}</blockquote></div></div>
+    {threads}
+    <div class="coda"><p>{e(notes['chiusura'])}</p>
+    <div class="banter"><img src="gatto.svg" alt="" width="54" height="47">
+    <div><b>Dubbio</b><p>«{e(notes['gatto'])}»</p>
+    <b>Elio</b><p>«{e(notes['replica'])}»</p>
+    <b>Dubbio</b><p>«{e(notes['finale'])}»</p></div></div></div>'''
+
 def build(p):
     logo='<a class="logo" href="index.html?v=elio" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le avventure di</small> Dubbio<span class="red">.</span></span></a>'
     opening=text(p['apertura']).replace('\n','<br>')
-    reader=''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in p['lettori'])
+    reader=conversation(p)
     author=e(data['autore'])
     question=e(p['domanda'])
     story=[]
@@ -109,7 +127,7 @@ def build(p):
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="stile.css?v=6"><script defer src="lettura.js?v=4"></script></head>
+<link rel="stylesheet" href="stile.css?v=7"><script defer src="lettura.js?v=4"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
 <nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Elio e Dubbio</a><a href="#libro">Il libro</a></nav>
@@ -141,9 +159,9 @@ def build(p):
 <nav class="wrap turns" aria-label="Sfoglia i capitoli">{adjacent(pos,-1)}<a href="#puntate" class="line">Tutti i capitoli</a>{adjacent(pos,1)}{teaser}</nav>
 <section class="wrap archive" id="puntate"><h2>Capitoli<span class="red">.</span></h2>
 <ul>{extra}</ul></section>
-<section class="wrap duo reader" id="lettori">
-<div><h2>I vostri dubbi<span class="red">.</span></h2><p>Dai commenti su LinkedIn, in breve.</p>
-{external(p['link'],'Partecipa alla conversazione')}</div><div class="list">{reader}</div></section>
+<section class="wrap duo reader voices" id="lettori">
+<div><h2>I vostri dubbi<span class="red">.</span></h2><p>Ho rielaborato alcuni dei nostri scambi su LinkedIn, senza riportare i nomi. L’ultima parola, come al solito, se l’è presa il gatto.</p>
+{external(p['link'],'Leggi i commenti su LinkedIn ↗')}</div><div class="list">{reader}</div></section>
 <section class="dark" id="libro"><div class="wrap duo">
 <div><div class="eyebrow">{icon("leggi")}Il libro</div><h2>Le avventure di Dubbio<span class="red">.</span></h2>
 <p>A sinistra Elio racconta come sono andate le cose. A destra Dubbio si prende l’ultima parola.</p>
