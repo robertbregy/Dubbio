@@ -72,7 +72,7 @@ def chapter_label(ep):
     n = str(ep['numero'])
     if not ep.get('racconto'):
         return 'Puntata ' + n
-    return 'Capitolo ' + ('zero' if n == '0' else n)
+    return 'Capitolo ' + {'0':'zero','1':'uno'}.get(n,n)
 
 
 class Libro:
@@ -194,7 +194,7 @@ class Libro:
             size=step/10
             paragraphs=[]
             for i,p in enumerate(body):
-                emphasis=p.strip() in (ep.get('domanda','').strip(), 'L’ho chiamato Dubbio.')
+                emphasis=p.strip() in (ep.get('citazione',ep.get('domanda','')).strip(), 'L’ho chiamato Dubbio.')
                 face='LoraB' if emphasis else 'Lora'
                 paragraphs.append((wrap(p,face,size,W-2*M),face,R if emphasis else K))
             count = sum(len(lines) for lines,face,ink in paragraphs)

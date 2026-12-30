@@ -14,10 +14,15 @@ for p in eps:
         if p.get(k) and not (dist/p[k]).is_file():
             raise FileNotFoundError(p[k])
 
+def preview(p, side):
+    prefix = '' if p['id']=='natale' else p['id']+'-'
+    return f'media/{prefix}{side}'
+
 if '--solo-web' not in sys.argv:
     subprocess.run([sys.executable,str(root/'libro.py'),str(root)],check=True)
-    for name,page in [('sinistra',len(eps)*2),('destra',len(eps)*2+1)]:
-        subprocess.run(['pdftoppm','-f',str(page),'-l',str(page),'-singlefile','-scale-to','1050','-jpeg','-jpegopt','quality=89',str(dist/'Dubbio.pdf'),str(dist/'media'/name)],check=True)
+    for n,p in enumerate(eps,1):
+        for side,page in [('sinistra',n*2),('destra',n*2+1)]:
+            subprocess.run(['pdftoppm','-f',str(page),'-l',str(page),'-singlefile','-scale-to','1050','-jpeg','-jpegopt','quality=89',str(dist/'Dubbio.pdf'),str(dist/preview(p,side))],check=True)
 
 icons={
     'leggi':'<path d="M12 6C9 3.8 5.5 3.6 1.8 4.6v14.1c3.8-1 7.2-.7 10.2 1.3 3-2 6.4-2.3 10.2-1.3V4.6C18.5 3.6 15 3.8 12 6v14"/>',
@@ -35,14 +40,21 @@ icons={
 def icon(name):
     return f'<svg aria-hidden="true" viewBox="0 0 24 24" class="icon {name}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">{icons[name]}</svg>'
 def label(p):
-    return 'Capitolo zero' if p['numero']==0 else 'Capitolo '+str(p['numero'])
+    n=p['numero']
+    return 'Capitolo '+{0:'zero',1:'uno'}.get(n,str(n))
 def text(t):
     return e(t[:-1])+'<span class="red">'+t[-1]+'</span>' if t.endswith(('?','.')) else e(t)
 def external(url,name):
     return f'<a class="line" rel="noopener noreferrer" target="_blank" href="{e(url)}">{name}</a>'
-def film(p):
+def film(p,style='hot'):
     if not p.get('video'): return ''
-    return f'''<a class="btn hot" data-film href="{e(p["video"])}" data-txt="{e(p.get("trascrizione",""))}" data-title="{e(p["tema"])}">{icon('play')}Guarda il corto <span>{e(p["durata"])}</span></a>'''
+    return f'''<a class="btn {style}" data-film href="{e(p["video"])}" data-txt="{e(p.get("trascrizione",""))}" data-title="{e(p["tema"])}">{icon('play')}Guarda il corto <span>{e(p["durata"])}</span></a>'''
+def card(p):
+    url=p['id']+'.html'
+    return f'''<li class="episode"><img src="{e(p.get('manifesto') or p['illustrazione'])}" alt="" loading="lazy">
+    <div><span>{label(p)} · {e(p['data'])}</span><h3><a href="{url}">{e(p["tema"] if p.get("numero") else p["capitolo"])}</a></h3>
+    <a href="{url}#testo" class="line">Leggi il capitolo</a> {external(p['link'],'Post su LinkedIn')}</div>
+    {film(p,'outline')}</li>'''
 def build(p):
     logo='<a class="logo" href="index.html" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le avventure di</small> Dubbio<span class="red">.</span></span></a>'
     opening=text(p['apertura']).replace('\n','<br>')
@@ -55,17 +67,17 @@ def build(p):
             story.append(f'<div class="pull"><blockquote>{text(t)}</blockquote><button class="link share">{icon("condividi")}Condividi la domanda</button></div>')
         else: story.append('<p>'+e(t)+'</p>')
         if i==2 and p.get('manifesto'):
-            story.append(f'<a class="link" data-image href="{e(p["manifesto"])}" data-info="Il biglietto originale di Natale">{icon("foto")}Guarda il biglietto originale</a>')
+            story.append(f'<a class="link" data-image href="{e(p["manifesto"])}" data-info="{e(p.get("didascalia",p["tema"]))}">{icon("foto")}{e(p.get("pulsante","Guarda la copertina"))}</a>')
     left=''.join(story)
     minutes=math.ceil(len(' '.join(p.get('racconto') or p['testo']).split())/200)
-    extra=''.join(f'<li><span>{e(other["data"])}</span><h3><a href="{other["id"]}.html">{e(other.get("capitolo",other["titolo"]))}</a></h3></li>' for other in reversed(eps) if other is not p)
-    related = "Dopo Natale" if len(eps)==1 else "Le altre avventure"
+    extra=''.join(card(other) for other in reversed(eps) if other is not p)
+    page=2*(eps.index(p)+1)
     pub=e(p['data'])
     chapter=''.join('<p>'+e(t)+'</p>' for t in p.get('racconto',[]))
     if chapter:
         chapter=f'<div class="copy chapter">{chapter}</div>'
         selection=f'<div class="choice"><a href="#originale" class="line" data-post>Dal post su LinkedIn</a><a href="#striscia" class="line">La striscia</a></div>'
-        left=f'<details id="originale"><summary>Dal post su LinkedIn</summary><h3>{e(p["titolo"])}</h3><div class="copy">{left}</div></details>'
+        left=f'<details id="originale"><summary>Dal post su LinkedIn</summary><div class="meta">Rielaborazione del post del {pub}</div><h3>{e(p["titolo"])}</h3><div class="copy">{left}</div></details>'
     else:
         selection=''
         left=f'<div class="copy">{left}</div>'
@@ -80,7 +92,7 @@ def build(p):
 <link rel="stylesheet" href="stile.css"><script defer src="lettura.js"></script></head>
 <body id="inizio"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
-<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Chi è Dubbio?</a></nav>
+<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Chi è Dubbio?</a></nav>
 <a href="#libro" class="btn outline">{icon("leggi")}Il libro</a>
 <button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button></div></header>
 <main>
@@ -111,8 +123,8 @@ def build(p):
 <div class="actions"><a href="Dubbio.pdf" class="btn light" download="Dubbio.pdf">{icon("pdf")}Scarica il PDF</a>
 <a class="line" href="Dubbio.pdf" target="_blank" rel="noopener">Sfoglia il libro</a></div>
 <p class="fine">Edizione del {e(data["edizione"])}{size}</p></div>
-<a class="spread" href="Dubbio.pdf#page={len(eps)*2}" target="_blank" rel="noopener" aria-label="Apri l’ultima doppia pagina nel PDF">
-<img loading="lazy" src="media/sinistra.jpg" alt=""><img loading="lazy" src="media/destra.jpg" alt=""></a>
+<a class="spread" href="Dubbio.pdf#page={page}" target="_blank" rel="noopener" aria-label="Apri il {label(p).lower()} nel PDF">
+<img loading="lazy" src="{preview(p,'sinistra')}.jpg" alt=""><img loading="lazy" src="{preview(p,'destra')}.jpg" alt=""></a>
 </div></section>
 <section id="chi" class="wrap duo who">
 <img loading="lazy" src="media/invio.webp" alt="Dubbio con una zampa sul tasto Invio. Sullo sfondo, il lago di Lugano.">
@@ -123,10 +135,8 @@ def build(p):
 <p>L’ho chiamato Dubbio.</p>
 {external('https://www.linkedin.com/posts/robert-bregy-174652181_il-gatto-nero-del-post-di-natale-ha-deciso-share-7543337613898870785-AVwE','Leggi la presentazione su LinkedIn')}
 </div></section>
-<section class="wrap archive" id="puntate"><h2>{related}<span class="red">.</span></h2>
-<ul>{extra}<li class="eta"><img src="media/eta.webp" alt="" loading="lazy"><div><span>29 dicembre 2026</span><h3>Verifica la tua età</h3>
-{external('https://www.linkedin.com/posts/robert-bregy-174652181_la-prima-volta-che-ho-dovuto-dimostrare-a-share-7543459358551093248-l-9P','Leggi su LinkedIn')}</div>
-<a href="media/eta.mp4" data-film data-title="Verifica la tua età" class="btn outline">{icon('play')}Guarda il corto <span>0:32</span></a></li></ul></section>
+<section class="wrap archive" id="puntate"><h2>Le altre avventure<span class="red">.</span></h2>
+<ul>{extra}</ul></section>
 </main>
 <footer class="wrap">{logo}<span>Una rubrica di {author}</span><a href="#inizio">Torna in alto</a></footer>
 <dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a></dialog>

@@ -77,7 +77,86 @@
         "L’ho chiamato Dubbio.",
         "Il mattino dopo il computer mi ha chiesto di dimostrare di essere maggiorenne. Prima ancora di cercare il documento, ho guardato sulla sedia.",
         "Era già sulla tastiera."
-      ]
+      ],
+      "didascalia": "Il biglietto originale di Natale",
+      "pulsante": "Guarda il biglietto originale"
+    },
+    {
+      "id": "verifica-eta",
+      "numero": 1,
+      "data": "29 dicembre 2026",
+      "titolo": "La prima volta che ho dovuto dimostrare a un computer di essere adulto, non lo ero.",
+      "tema": "Verifica la tua età",
+      "domanda": "«Scusa, Robert, non era tuo figlio il minorenne?»",
+      "illustrazione": "media/quiz.jpg",
+      "fumetto": "media/risposta-aperta.jpg",
+      "descrizione": "A tavola il figlio chiede «Papà, tu alla mia età l’avresti rispettato il divieto?». Robert si volta verso Dubbio. «Posso scegliere fra tre risposte?» Accanto al coltello c’è il telefono di Robert. Il gatto risponde «No, Robert. Questa è a risposta aperta».",
+      "video": "media/eta.mp4",
+      "link": "https://www.linkedin.com/posts/robert-bregy-174652181_la-prima-volta-che-ho-dovuto-dimostrare-a-share-7543459358551093248-l-9P",
+      "testo": [
+        "Sul vecchio Macintosh di mio padre c’era Leisure Suit Larry, un’avventura per adulti degli anni Ottanta. Il protagonista, in un improbabile completo bianco di poliestere, cercava disperatamente di rimorchiare.",
+        "Io, più modestamente, cercavo di entrare nel gioco.",
+        "Dichiaravi la tua età e partiva un quiz. Domande di cultura generale a cui, in teoria, solo un adulto avrebbe saputo rispondere.",
+        "Ci ho messo un po’. Alla fine passavo il controllo, pur continuando a essere minorenne.",
+        "Perlomeno imparavo qualcosa.",
+        "Oggi che il padre sono io, trovo del tutto ragionevole chiedere a una piattaforma di far rispettare l’età minima per iscriversi.",
+        "Poi leggo «Verifica la tua età».",
+        "«Scusa, Robert, non era tuo figlio il minorenne?»",
+        "Se il controllo vale per tutti, tocca anche a me.",
+        "Perché mai, per accertare che ho l’età per entrare, il sito dovrebbe anche sapere chi sono?",
+        "Mi piacerebbe potergli comunicare un semplice sì, tenendomi per me il nome e la data di nascita.",
+        "Se invece a stabilire quanti anni ho è la piattaforma, magari andando a leggere gli auguri di compleanno che mi hanno fatto gli amici, rispetto ai tempi di Larry c’è un piccolo cambio di programma.",
+        "Allora, per superare il controllo, imparavo qualcosa io. Oggi, per farmelo superare, la piattaforma impara qualcosa su di me.",
+        "«Si fa prima, Robert.»",
+        "«A fare cosa?»",
+        "«A dire a tuo figlio “Il sito non ti lascia entrare”. Prova a dirgli “Io preferisco che tu aspetti”. Poi mi racconti a che ora hai finito di spiegargli perché.»"
+      ],
+      "lettori": [
+        [
+          "Quanto ci voleva per vedere un disegnino sul telefonino?",
+          "Un lettore ricorda il tempo che ci voleva per configurare il WAP. Una volta comparso il disegno, ci voleva ancora parecchia fantasia per capire che cosa rappresentassero quei pochi pixel."
+        ],
+        [
+          "Una volta entrati, chi decide quando ci si ferma?",
+          "Lo stesso lettore ci invita a guardare cosa succede dopo l’accesso. Finisce un video, ne parte un altro. E a chi di noi adulti non è capitato di rimanere lì a guardare anche quello?"
+        ]
+      ],
+      "apertura": "Verifica\nla tua età.",
+      "etichetta": "Genitori e figli",
+      "alt": "Dubbio mostra un telefono con un lucchetto sullo schermo. L’altra zampa è sulla tastiera di un vecchio computer.",
+      "durata": "0:32",
+      "trascrizione": "media/eta.txt",
+      "manifesto": "media/eta.webp",
+      "didascalia": "La copertina originale di «Verifica la tua età»",
+      "capitolo": "Il quiz del nonno",
+      "citazione": "Il sistema di controllo che mi preoccupava di più sapeva benissimo quanti anni avevo.",
+      "racconto": [
+        "Dubbio ha lasciato libero il tasto Invio. In compenso si è seduto sul portafoglio.",
+        "«Mi serve la carta d’identità.»",
+        "«Scusa, Robert, non era tuo figlio il minorenne?»",
+        "«Se voglio che il sito faccia rispettare i limiti d’età, dovrò pur dimostrare di averla, l’età per entrare.»",
+        "«E come facevano ai tuoi tempi?»",
+        "Ho commesso l’imprudenza di rispondergli in presenza di mio figlio.",
+        "Sul Macintosh di mio padre c’era un gioco per adulti, Leisure Suit Larry. Per entrare bisognava superare un quiz di cultura generale.",
+        "«E tu eri già maggiorenne, papà?»",
+        "«No.»",
+        "«E se sbagliavi?»",
+        "«Ricominciavo. Alla fine le risposte le sapevo tutte.»",
+        "«Scusa, ma quelle che non sapevi non potevi chiederle al nonno?»",
+        "«Certo. Poi però il nonno mi avrebbe chiesto a cosa mi servivano.»",
+        "Mi sono interrotto.",
+        "Il sistema di controllo che mi preoccupava di più sapeva benissimo quanti anni avevo.",
+        "«Allora, papà, posso iscrivermi?»",
+        "Stavo per dirgli che il sito non glielo permetteva.",
+        "«Preferisco che aspetti.»",
+        "«Perché?»",
+        "Ne abbiamo discusso fino a pranzo.",
+        "Mio figlio ha apparecchiato. Accanto al mio piatto ha messo una cosa in più.",
+        "«E chi ti ha insegnato a metterla lì?»",
+        "Dubbio ha allungato il collo.",
+        "«Vuoi un aiutino?»"
+      ],
+      "pulsante": "Guarda la copertina originale"
     }
   ]
 }

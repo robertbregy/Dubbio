@@ -103,8 +103,14 @@ details:first-child,#originale{border-top:1px solid var(--line)}
 .archive ul{list-style:none;padding:0;margin-top:2rem}
 .archive li{display:flex;align-items:center;gap:1.6rem;padding:1.5rem 0 0}
 .archive h3{margin:.35rem 0 .7rem}
-.eta img{width:7rem}
-.eta .btn{margin-left:auto}
+.episode img{width:7rem}
+.episode h3 a:hover,.episode h3 a:focus-visible{color:var(--red)}
+.episode div{flex:1 1 19rem}
+.episode .line{margin-right:1rem;margin-bottom:.5rem}
+@media(min-width:791px) and (max-width:1000px){
+  nav{font-size:.91rem;gap:1rem}.head{gap:1.2rem}.head .logo{font-size:2rem}.head .btn{padding-inline:.85rem}.head .logo img{width:2.8rem}
+}
+.episode .btn{margin-left:auto}
 footer{padding-block:2rem;gap:2.6rem}
 footer .logo{font-size:1.8rem}
 footer .logo img{width:3rem}
@@ -140,7 +146,7 @@ dialog::backdrop{background:#12110fed}
   .hero .actions{gap:1.2rem;justify-content:center}.hero .btn{min-height:3.15rem;font-size:1rem;padding-inline:0}.hero .hot{padding-inline:1.14rem}
   .story,.duo{grid-template-columns:1fr;gap:2.6rem}.story h2{font-size:clamp(2.35rem,8.9vw,3rem)}
   aside{position:static;max-width:30rem}.who>img{width:min(70%,18rem);grid-row:2}
-  .spread{width:94%}.dark .actions{gap:1.2rem}.eta img{width:5.1rem}.eta .btn{margin-left:0}.archive li{flex-wrap:wrap;gap:1rem}.archive h3{font-size:1.5rem}
+  .spread{width:94%}.dark .actions{gap:1.2rem}.episode img{width:5.1rem}.episode div{flex:1 1 10rem}.episode .line{font-size:.925rem}.episode .btn{margin-left:0}.archive li{flex-wrap:wrap;gap:1rem}.archive h3{font-size:1.5rem}
   footer{flex-wrap:wrap;gap:1.25rem}footer>span{order:3;width:100%;font-size:.92rem}
 }
 @media(max-width:420px){

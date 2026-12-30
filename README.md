@@ -1,17 +1,20 @@
 # Le avventure di Dubbio
 
-Una rubrica di Robert Bregy. Il capitolo zero, «Il giorno dopo Natale», prende spunto dal post sulle fotografie dei figli. La scena è di fantasia. Il testo del racconto, la versione redazionale del post e i contributi dei lettori sono separati. Il collegamento a LinkedIn porta alla pubblicazione originale. I commenti sono sintetizzati senza nomi.
+Una rubrica di Robert Bregy. Ogni capitolo abbina un racconto di fantasia in prima persona e una striscia in tre vignette. Sul sito i racconti sono separati dalle rielaborazioni dei post e dalle sintesi anonime della conversazione. I collegamenti a LinkedIn rimandano agli originali.
+
+- [Capitolo zero · Il giorno dopo Natale](https://robertbregy.github.io/Dubbio/natale.html) — Le fotografie dei figli e gli auguri che passano di mano.
+- [Capitolo uno · Il quiz del nonno](https://robertbregy.github.io/Dubbio/verifica-eta.html) — Verifica la tua età.
 
 [Leggi sul sito](https://robertbregy.github.io/Dubbio/) · [Apri il libro in PDF](https://robertbregy.github.io/Dubbio/Dubbio.pdf)
 
 ## Leggere
 
-Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. La rubrica comprende il corto di Natale, la striscia, il biglietto di auguri e un’anticipazione sulla verifica dell’età. Il libro con indice è in `dist/Dubbio.pdf`. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
+Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Il libro con indice è in `dist/Dubbio.pdf`. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
 
 ## Aggiungere un capitolo
 
 1. Inserire le nuove immagini e l’eventuale video con trascrizione in `dist/media/`.
-2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello del capitolo zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la versione del post e `lettori` le coppie domanda e sintesi. Per sostituire l’anticipazione sulla verifica dell’età, aggiornare il riquadro in fondo a `build.py`.
+2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello del capitolo zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la versione del post e `lettori` le coppie domanda e sintesi. Per il manifesto, indicare anche la didascalia e il testo del pulsante. L’elenco delle altre avventure si aggiorna automaticamente.
 3. Usare Python 3.10 o successivo, installare Poppler con il comando `pdftoppm` disponibile e installare le dipendenze con `python3 -m pip install -r requirements.txt`.
 4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
 
