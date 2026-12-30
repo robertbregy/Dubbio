@@ -115,3 +115,47 @@ window.addEventListener('scroll',()=>{
   pending = setTimeout(remember,350);
 },{passive:true});
 window.addEventListener('pagehide',remember);
+
+// La correzione di Dubbio. Il link alla pagina iniziale resta sempre attivo.
+for (const logo of document.querySelectorAll('.logo')) {
+  let timer, hover = false, focus = false;
+  const show = () => {
+    clearTimeout(timer);
+    logo.classList.add('marked');
+  };
+  const leave = () => {
+    if (hover || focus) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => logo.classList.remove('marked'), 2000);
+  };
+  logo.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch') return;
+    hover = true;
+    show();
+  });
+  logo.addEventListener('pointerleave', () => { hover = false; leave(); });
+  logo.addEventListener('focus', () => {
+    focus = logo.matches(':focus-visible');
+    if (focus) show();
+  });
+  logo.addEventListener('blur', () => { focus = false; leave(); });
+  if (logo.closest('header') && matchMedia('(hover: none) and (pointer: coarse)').matches &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const key = 'Dubbio:correzione';
+    const observer = new IntersectionObserver(entries => {
+      clearTimeout(auto);
+      if (!entries[0].isIntersecting) return;
+      auto = setTimeout(() => {
+        observer.disconnect();
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+        } catch {}
+        show();
+        setTimeout(leave, 800);
+      }, 2200);
+    }, {threshold: .9});
+    let auto;
+    observer.observe(logo);
+  }
+}
