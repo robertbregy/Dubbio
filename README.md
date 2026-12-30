@@ -1,6 +1,6 @@
 # Le avventure di Dubbio
 
-Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a casa con suo figlio e con Dubbio, il gatto nero che si siede sul tasto Invio. I due si presentano a vicenda in [Elio e Dubbio](https://robertbregy.github.io/Dubbio/#chi). Le storie, le strisce, i corti e le scene «Dopo la storia» sono di fantasia. I commenti dei lettori sono riassunti senza nomi e i post originali si leggono su LinkedIn.
+Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a casa con suo figlio e con Dubbio, il gatto nero che si siede sul tasto Invio. Il figlio ha scelto di presentarsi di spalle. Trovate tutti e tre in [I personaggi](https://robertbregy.github.io/Dubbio/#chi). Le storie, le strisce, i corti e le scene «Dopo la storia» sono di fantasia. I commenti dei lettori sono riassunti senza nomi e i post originali si leggono su LinkedIn.
 
 - [Capitolo zero · Solo alla nonna?](https://robertbregy.github.io/Dubbio/natale.html) — Le fotografie dei figli e gli auguri che passano di mano.
 - [Capitolo uno · Verifica la tua età.](https://robertbregy.github.io/Dubbio/verifica-eta.html) — Un quiz sul computer del nonno e una domanda a tavola.
@@ -14,7 +14,7 @@ Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti e
 ## Aggiungere un capitolo
 
 1. Inserire le nuove immagini e l’eventuale video con trascrizione in `dist/media/`.
-2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello del capitolo zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la scena «Dopo la storia», `domanda_post` la battuta da condividere e `lettori` le coppie domanda e sintesi. Verificare che il papà si chiami Elio anche nei fumetti, nei corti, nei testi alternativi e nelle trascrizioni. Robert firma la rubrica. L’indice cronologico si aggiorna automaticamente.
+2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello del capitolo zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la scena «Dopo la storia», `domanda_post` la battuta da condividere e `lettori` gli scambi coi lettori. Il campo facoltativo `in_evidenza` indica il numero (a partire da 1) dello scambio da aprire in cima. Lasciare gli scambi nel loro ordine originale per preservare i collegamenti condivisi. La versione negli indirizzi di video, trascrizioni, fogli di stile e script dipende dal contenuto del file. Verificare che il papà si chiami Elio anche nei fumetti, nei corti, nei testi alternativi e nelle trascrizioni. Robert firma la rubrica. L’indice cronologico si aggiorna automaticamente.
 3. Usare Python 3.10 o successivo, installare Poppler con il comando `pdftoppm` disponibile e installare le dipendenze con `python3 -m pip install -r requirements.txt`.
 4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
 

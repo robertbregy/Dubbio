@@ -1,139 +1,135 @@
 Le DISavventure di Dubbio · Capitolo 1 · Verifica la tua età.
 Un racconto di Robert Bregy
 
-[Dialoghi scritti, tema jazz originale ed effetti sonori. Senza doppiaggio.]
+[Dialoghi scritti, jazz strumentale originale ed effetti sonori, senza doppiaggio.]
 
-00:00.00 – 00:01.88
+00:00.00 – 00:01.83
 FIGLIO
 Papà, posso iscrivermi?
 [Elio e suo figlio sono davanti al portatile.]
 
-00:01.88 – 00:03.58
+00:01.83 – 00:03.46
 ELIO
 Sei troppo piccolo.
 
-00:03.58 – 00:05.21
+00:03.46 – 00:05.17
 FIGLIO
 Dove c’è scritto?
 
-00:05.21 – 00:07.46
-[Sul monitor appare un lucchetto. «Verifica la tua età». Sotto, «Per continuare» e il pulsante «Mostra un documento».]
+00:05.17 – 00:07.33
+[Sul monitor si chiude un lucchetto. «Verifica la tua età». Sotto, «Per continuare» e il pulsante «Mostra un documento».]
 
-00:07.46 – 00:09.88
+00:07.33 – 00:09.50
 ELIO
 Mi serve la carta d’identità.
 [Dubbio è seduto sul portafoglio. Elio cerca di riprenderselo.]
 
-00:09.88 – 00:13.00
+00:09.50 – 00:12.58
 DUBBIO
 Scusa, Elio… non era tuo figlio il minorenne?
 [Il gatto tiene fermo il portafoglio.]
 
-00:13.00 – 00:16.00
+00:12.58 – 00:15.25
 FIGLIO
-Papà, e quando eri piccolo tu, come facevano?
+E quando eri piccolo tu, come facevano?
 
-00:16.00 – 00:18.33
+00:15.25 – 00:18.08
 ELIO
 Sul computer del nonno c’era un gioco per adulti.
-[Il piccolo Elio in maglione rosso si siede alla scrivania, davanti a un vecchio computer beige.]
+[Il piccolo Elio in maglione rosso è davanti a un vecchio computer beige. Sullo schermo si accende la scritta «Quiz».]
 
-00:18.33 – 00:20.46
+00:18.08 – 00:20.00
 ELIO
 Per giocare dovevo superare un quiz.
-[Sullo schermo del computer lampeggia la scritta «Inizia» sotto «Quiz».]
+[Il bambino si gratta la testa.]
 
-00:20.46 – 00:23.50
-ELIO
-Mi chiedevano perfino in che anno era nato un attore.
-[Il piccolo Elio si gratta la testa.]
-
-00:23.50 – 00:25.46
+00:20.00 – 00:21.63
 FIGLIO
-E tu lo sapevi?
-[Sul monitor a caratteri verdi appare la domanda «In che anno è nato questo attore?». Le opzioni sono 1928, 1932 e 1937. A ogni errore compare «Riprova».]
+E se sbagliavi?
 
-00:25.46 – 00:28.33
-[Dopo cinque crocette rosse, al sesto tentativo Elio sceglie 1932. Compare «Risposta esatta!».]
-
-00:28.33 – 00:30.83
+00:21.63 – 00:23.67
 ELIO
-Dal sesto tentativo, sì.
-[Il bambino esulta.]
+Ripartivo da capo.
+[Sul monitor, tre domande. Alla prima risposta sbagliata ricompare la prima domanda.]
 
-00:30.83 – 00:33.58
+00:23.67 – 00:26.63
+[Al secondo tentativo Elio sbaglia il numero dei cerchi olimpici. Al terzo azzecca lo sbarco sulla Luna, i quattro Beatles e i cinque cerchi. «Puoi giocare!»]
+
+00:26.63 – 00:28.75
+ELIO
+Alla fine le sapevo tutte.
+[Il piccolo Elio esulta. Il nonno lo sbircia da dietro il giornale.]
+
+00:28.75 – 00:31.17
 FIGLIO
-Non facevi prima a chiederlo al nonno?
+Non facevi prima a chiederle al nonno?
 
-00:33.58 – 00:37.13
+00:31.17 – 00:34.33
 ELIO
-Sì, ma poi il nonno mi avrebbe chiesto a cosa mi serviva.
+Sì, ma poi il nonno mi avrebbe chiesto a cosa mi servivano.
 [Il nonno legge in cucina.]
 
-00:37.13 – 00:39.54
+00:34.33 – 00:36.67
 ELIO
 Il sistema di controllo che temevo di più…
 
-00:39.54 – 00:42.42
+00:36.67 – 00:39.08
 ELIO
 …era in cucina a leggere il giornale.
 [Si vede il giornale aperto sopra la tazza di caffè.]
 
-00:42.42 – 00:44.42
+00:39.08 – 00:40.79
 FIGLIO
 Allora, papà, posso?
 [Di nuovo davanti al portatile.]
 
-00:44.42 – 00:46.13
+00:40.79 – 00:42.25
 ELIO
 Il sito dice che…
 
-00:46.13 – 00:48.54
+00:42.25 – 00:44.54
 FIGLIO
 Papà, l’ho chiesto a te.
 [Il bambino guarda il padre.]
 
-00:48.54 – 00:51.33
-ELIO
-Posso scegliere fra tre risposte?
-[Elio sussurra all’orecchio di Dubbio.]
-
-00:51.33 – 00:54.25
-DUBBIO
-No, Elio. Questa è a risposta aperta.
-[Il gatto lo fissa.]
-
-00:54.25 – 00:56.58
+00:44.54 – 00:46.54
 ELIO
 Preferisco che aspetti.
+[Elio ha chiuso il portatile e guarda suo figlio negli occhi.]
 
-00:56.58 – 00:59.17
+00:46.54 – 00:47.96
+FIGLIO
+Perché?
+
+00:47.96 – 00:49.67
+[Elio spiega. Il figlio lo ascolta con la guancia appoggiata alla mano.]
+
+00:49.67 – 00:52.92
 ELIO
-A tavola mio figlio ha preso il telefono.
-[Il ragazzo ha in mano il telefono. Elio alza un dito.]
+Quando ho finito di spiegarglielo, la pasta era scotta.
+[In primo piano la schiuma trabocca da una pentola di rigatoni. Sullo sfondo, padre e figlio stanno ancora parlando.]
 
-00:59.17 – 01:00.67
+00:52.92 – 00:54.88
+[Preso in flagrante. Dubbio ha il muso sporco di sugo e un rigatone molle penzolante dalla bocca.]
+
+00:54.88 – 00:56.46
 ELIO
 Mettilo via.
+[A tavola il ragazzo ha in mano il telefono. Elio alza un dito.]
 
-01:00.67 – 01:02.46
+00:56.46 – 00:58.25
 FIGLIO
 Dove c’è scritto?
 
-01:02.46 – 01:04.38
-ELIO
-Stavolta lo sapevo.
-[Dubbio appoggia il mento sulla zampa.]
-
-01:04.38 – 01:08.54
+00:58.25 – 01:02.42
 ELIO
 Aspetta che ti faccio vedere.
 [Sul frigorifero un foglio firmato da padre e figlio. «Niente telefoni a tavola». Elio lo fotografa con il telefono.]
 
-01:08.54 – 01:11.17
+01:02.42 – 01:05.17
 DUBBIO
 Glielo dici tu?
-[Dubbio lancia un’occhiata d’intesa.]
+[Dubbio lancia un’occhiata d’intesa al bambino.]
 
-01:11.17 – 01:14.00
+01:05.17 – 01:08.00
 [Le DISavventure di Dubbio. Capitolo 1. Verifica la tua età. Un racconto di Robert Bregy.]

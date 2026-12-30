@@ -14,10 +14,20 @@ document.addEventListener('keydown', ev => {
     menu.focus();
   }
 });
-const info = find('#originale');
-if (info) {
-  if(location.hash === '#originale') info.open = true;
-  find('[data-post]').onclick = () => { info.open = true };
+// Un collegamento condiviso apre direttamente il contenuto scelto.
+function openSection() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.tagName === 'DETAILS' && target.closest('#lettori, #testo')) {
+    target.open = true;
+  }
+}
+openSection();
+window.addEventListener('hashchange', openSection);
+for (const trigger of document.querySelectorAll('[data-open]')) {
+  trigger.onclick = () => {
+    const target = document.getElementById(trigger.dataset.open);
+    if (target) target.open = true;
+  };
 }
 const viewer = find('#viewer'), content = find('.content'), txt = find('.transcript');
 const closeViewer = () => viewer.close();
@@ -37,13 +47,20 @@ for (const item of document.querySelectorAll('[data-film],[data-image]')) {
     const title = item.dataset.title || item.dataset.info;
     viewer.setAttribute('aria-label',title);
     find('.bar b').textContent = title;
-    elem.src = item.href;
     txt.hidden = !item.dataset.txt;
     if (!txt.hidden) txt.href = item.dataset.txt;
     if (isFilm) {
       elem.controls = true;
       elem.playsInline = true;
       elem.setAttribute('aria-label',title);
+      elem.onerror = () => {
+        if (elem.parentNode !== content) return;
+        const link = document.createElement('a');
+        link.className = 'line fallback';
+        link.href = item.href;
+        link.textContent = 'Apri il video direttamente';
+        content.replaceChildren(link);
+      };
     } else {
       elem.alt = item.querySelector('img')?.alt || title;
       elem.tabIndex = 0;
@@ -52,6 +69,7 @@ for (const item of document.querySelectorAll('[data-film],[data-image]')) {
       elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
       elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
     }
+    elem.src = item.href;
     content.replaceChildren(elem);
     document.documentElement.classList.add('gallery');
     viewer.showModal();
@@ -65,24 +83,46 @@ function notify(message) {
   clearTimeout(timeout);
   timeout = setTimeout(()=>notice.textContent='',3200);
 }
-for (const btn of document.querySelectorAll('.share')) btn.onclick = async () => {
-  const text = btn.previousElementSibling.textContent + ' — Dubbio, di Robert Bregy';
-  if (navigator.share) {
-    try { await navigator.share({title:'Dubbio',text}); return; }
-    catch (err) { if (err.name === 'AbortError') return }
-  }
-  try {
-    await navigator.clipboard.writeText(text);
-    notify('Domanda copiata');
-  } catch {
-    const r = document.createRange();
-    r.selectNodeContents(btn.previousElementSibling);
-    const sel = getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
-    notify(document.execCommand('copy') ? 'Domanda copiata' : 'Copia il testo selezionato');
-  }
-};
+for (const btn of document.querySelectorAll('.share')) {
+  const thread = btn.closest('.list details');
+  const target = thread || btn.closest('#originale');
+  const network = ['http:', 'https:'].includes(location.protocol);
+  if (!network && thread) continue;
+  btn.hidden = false;
+  btn.onclick = async () => {
+    const quote = thread?.querySelector('summary') || btn.previousElementSibling;
+    const text = quote.textContent + ' — Dubbio, di Robert Bregy';
+    const data = {title:document.title, text};
+    if (network && target) {
+      // Una volta uscito il prossimo capitolo, la pagina iniziale cambierà.
+      data.url = new URL(document.body.dataset.story+'.html#'+target.id, location.href).href;
+    }
+    if (navigator.share) {
+      try { await navigator.share(data); return; }
+      catch (err) { if (err.name === 'AbortError') return }
+    }
+    const payload = [text, data.url].filter(Boolean).join('\n');
+    const message = thread ? 'Collegamento copiato' : 'Domanda copiata';
+    try {
+      await navigator.clipboard.writeText(payload);
+      notify(message);
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = payload;
+      area.setAttribute('aria-label', 'Testo da copiare');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      document.body.appendChild(area);
+      area.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      area.remove();
+      btn.focus({preventScroll:true});
+      if (copied) notify(message);
+      else window.prompt('Copia il testo', payload);
+    }
+  };
+}
 
 // Un solo segnalibro per la raccolta, conservato nel browser.
 const key = 'Dubbio:elio:segnalibro';
@@ -95,7 +135,7 @@ function showBookmark() {
       .find(a => a.dataset.id === saved?.id);
     if (!link || !Number.isInteger(saved.line) || saved.line < 1) return;
     resume.href = link.href.split('#')[0]+'#riga-'+saved.line;
-    resume.textContent = 'Riprendi la lettura · '+link.textContent;
+    resume.textContent = 'Riprendi la lettura · '+link.firstChild.textContent.trim();
     resume.hidden = false;
   } catch {}
 }
