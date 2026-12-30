@@ -56,7 +56,7 @@ def thumb(p):
     return f'<img width="1402" height="1122" loading="lazy" src="{e(p["illustrazione"])}" alt="">'
 
 def card(p,current):
-    url=p['id']+'.html#testo'
+    url=p['id']+'.html?v=elio#testo'
     mark=' · <strong>Sei qui</strong>' if current else ''
     active=' aria-current="page"' if current else ''
     return f'''<li class="episode">{thumb(p)}
@@ -70,10 +70,10 @@ def adjacent(i,step):
         return ''
     other=eps[i+step]
     direction="← Precedente" if step<0 else "Successivo →"
-    return f'<a class="turn" href="{other["id"]}.html#testo">{thumb(other)}<span>{direction}<b>{title(other)}</b></span></a>'
+    return f'<a class="turn" href="{other["id"]}.html?v=elio#testo">{thumb(other)}<span>{direction}<b>{title(other)}</b></span></a>'
 
 def build(p):
-    logo='<a class="logo" href="index.html" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le avventure di</small> Dubbio<span class="red">.</span></span></a>'
+    logo='<a class="logo" href="index.html?v=elio" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le avventure di</small> Dubbio<span class="red">.</span></span></a>'
     opening=text(p['apertura']).replace('\n','<br>')
     reader=''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q,a in p['lettori'])
     author=e(data['autore'])
@@ -89,7 +89,7 @@ def build(p):
     minutes=math.ceil(len(' '.join(p.get('racconto') or p['testo']).split())/200)
     extra=''.join(card(other,other is p) for other in eps)
     pos=eps.index(p)
-    start=f'<span>È la prima volta che incontri Dubbio? </span><a class="line" href="{eps[0]["id"]}.html#testo">Comincia dall’inizio →</a>' if pos else ''
+    start=f'<span>È la prima volta che incontri Dubbio? </span><a class="line" href="{eps[0]["id"]}.html?v=elio#testo">Comincia dall’inizio →</a>' if pos else ''
     teaser='<p class="soon">Nella prossima avventura<br><b>A che età?</b></p>' if p['id']=='verifica-eta' and p is eps[-1] else ''
     page=2*(eps.index(p)+1)
     pub=e(p['data'])
@@ -109,7 +109,7 @@ def build(p):
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="stile.css?v=5"><script defer src="lettura.js?v=4"></script></head>
+<link rel="stylesheet" href="stile.css?v=6"><script defer src="lettura.js?v=4"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
 <nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Elio e Dubbio</a><a href="#libro">Il libro</a></nav>
@@ -163,7 +163,7 @@ def build(p):
 <div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>
 <p>«L’ho disegnato per fare gli auguri di Natale. Il giorno dopo è sceso dallo schermo e si è seduto sul tasto Invio. Per farlo spostare devo spiegargli cosa sto per mandare e a chi. A volte, quando ho finito di spiegarglielo, cancello tutto.»</p></article>
 </div>
-<a class="line" href="natale.html#testo">Come si sono conosciuti →</a>
+<a class="line" href="natale.html?v=elio#testo">Come si sono conosciuti →</a>
 </section>
 </main>
 <footer class="wrap">{logo}<span>Una rubrica di {author}</span><a href="#inizio">Torna in alto</a></footer>
