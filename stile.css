@@ -158,3 +158,45 @@ dialog::backdrop{background:#12110fed}
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}*{transition:none!important}
 }
+
+[hidden],.mobile-index{display:none}
+.hero{grid-template-rows:1fr auto auto auto 1fr}
+.hero .cover{grid-row:1/6}
+.first{align-self:start;font-size:.94rem;margin-top:1.35rem;color:var(--muted)}
+.first a{font-weight:700;color:var(--red)}
+#resume:not([hidden]){display:block;margin-top:.6rem}
+.read span{border-color:var(--line)}
+.subtitle{font:italic 1.24rem var(--text);margin:-.6rem 0 1.6rem;color:var(--muted)}
+.script summary{font:700 1rem DM,sans-serif;padding:1rem 0}
+.script p{font:1.08rem/1.6 var(--text)}
+.turns{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:1.5rem 0;gap:1rem;flex-wrap:wrap}
+.turn,.soon{display:flex;align-items:center;gap:1rem;font-size:.92rem;color:var(--muted)}
+.turn img{width:5.5rem;mix-blend-mode:multiply}
+.turn b,.soon b{display:block;font:700 1.42rem/1.24 var(--title);color:var(--ink)}
+.turn:hover b,.episode strong{color:var(--red)}
+.soon{display:block;text-align:right}
+.archive{padding-block:2.4rem}
+.archive ul{margin-top:.65rem}
+.episode img{mix-blend-mode:multiply}
+.chapter p{scroll-margin-top:3rem}
+.content:has(img){max-height:80dvh;overflow:auto}
+.content img{cursor:zoom-in}
+.content img.large{max-height:none;max-width:none;width:min(1024px,180vw);cursor:zoom-out}
+@media(max-width:790px){
+  .mobile-index{display:block;font-weight:700;padding:.7rem 0}
+  .head .btn{display:none}
+  .first{align-self:center}
+  .first span{display:block}
+  .turns a{padding:0;border:none}
+  .turns .line{order:3;width:100%;text-align:center;padding:.55rem}
+  .turns>*:not(.line){max-width:47%;font-size:.8rem}
+  .turn{display:block}
+  .turn img{width:4rem;margin-bottom:.4rem}
+  .turn b,.soon b{font-size:1.12rem}
+  .archive li{gap:.75rem}
+  .archive li+li{border-top:1px solid var(--line);margin-top:1.2rem}
+  .episode img{width:4rem}
+  .episode .btn{font-size:.9rem}
+  .head nav a[href="#puntate"]{display:none}
+}
+@media(min-width:791px){#voci a[href="#libro"]{display:none}}
