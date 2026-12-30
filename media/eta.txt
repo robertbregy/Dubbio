@@ -1,50 +1,57 @@
-Dubbio. Puntata uno · Verifica la tua età
+Le avventure di Dubbio · Verifica la tua età.
 
-[Musica strumentale dal ritmo giocoso, con brevi pause. Nessuna voce. I dialoghi sono scritti sullo schermo.]
+[Dialoghi scritti, senza voci. Accompagnamento strumentale.]
 
-00:00,00 – 00:04,08
+00:00.00 – 00:04.08
 DUBBIO
-Scusa, Robert...
-Non era tuo figlio il minorenne?
-[Il gatto nero dagli occhi gialli indica uno smartphone. Sullo schermo, un lucchetto chiuso e la scritta «Verifica la tua età».]
+Scusa, Elio…
+non era tuo figlio il minorenne?
+[Dubbio indica un telefono con un lucchetto e la scritta «Verifica la tua età».]
 
-00:04,08 – 00:08,71
-Per giocare a Larry sul Mac di tuo padre
-dovevi superare un quiz per adulti.
-[Un vecchio Macintosh prende il posto del telefono. Dubbio appoggia una zampa sulla tastiera. Sotto la scritta «QUIZ» compaiono tre caselle, poi un lucchetto aperto.]
+00:04.08 – 00:08.71
+ELIO
+Sul computer di mio padre
+per giocare dovevo fare un quiz.
+[Appare un vecchio computer con un quiz.]
 
-00:08,71 – 00:11,83
-E lo superavi.
-Da minorenne.
-[Il lucchetto rimane aperto. Dubbio socchiude un occhio.]
-
-00:11,83 – 00:16,96
-Oggi, per stimare la tua età,
-Meta può usare anche i post di compleanno.
-[Il telefono mostra una torta con tre candeline accese e le scritte «Auguri!» e «18 anni!».]
-
-00:16,96 – 00:20,38
-Col quiz imparavi tu.
-Oggi la piattaforma impara qualcosa su di te.
-[Un punto interrogativo sovrasta la scritta «Verifica la tua età». Dubbio socchiude un occhio.]
-
-00:20,38 – 00:23,79
-Ultimo quiz, Robert.
-Tuo figlio ha l’età giusta.
-Il sito gli dice di sì.
-[Sul telefono ricompare il lucchetto chiuso. Si apre, lo schermo diventa verde e compare la scritta «Accesso consentito».]
-
-00:23,79 – 00:26,08
-Poi ti chiede...
-[Dal telefono spunta un fumetto con la domanda «Papà, posso?».]
-E tu che gli rispondi?
-
-00:26,08 – 00:28,67
-ROBERT
-“Mi dai le risposte tra cui scegliere?”
-[Il telefono scompare. Dubbio è al centro della scena, con le zampe sul tavolo e gli occhi socchiusi.]
-
-00:28,67 – 00:32,00
+00:08.71 – 00:11.83
 DUBBIO
-“Questa è a risposta aperta.”
-[Il gatto guarda verso chi legge. La musica sfuma.]
+E lo passavi?
+ELIO  ·  Dal sesto tentativo, sì.
+[Il lucchetto si apre.]
+
+00:11.83 – 00:16.96
+ELIO
+Mi chiedevano perfino
+in che anno era nato un attore.
+[Sul telefono compare una torta con le candeline.]
+
+00:16.96 – 00:20.38
+DUBBIO
+E tu lo sapevi?
+ELIO  ·  Dal sesto tentativo, sì.
+[Compare un punto interrogativo.]
+
+00:20.38 – 00:23.79
+DUBBIO
+Ultimo quiz, Elio.
+Il sito dice che tuo figlio può entrare.
+[Il lucchetto diventa verde.]
+
+00:23.79 – 00:26.08
+DUBBIO
+Ma lui lo chiede a te.
+Che cosa gli rispondi?
+[Sul telefono compare «Papà, posso?».]
+
+00:26.08 – 00:28.67
+ELIO
+Quante risposte
+ho tra cui scegliere?
+[Dubbio guarda dritto davanti a sé.]
+
+00:28.67 – 00:32.00
+DUBBIO
+Questa, Elio,
+è a risposta aperta.
+[Il gatto socchiude gli occhi.]
