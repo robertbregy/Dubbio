@@ -200,3 +200,23 @@ dialog::backdrop{background:#12110fed}
   .head nav a[href="#puntate"]{display:none}
 }
 @media(min-width:791px){#voci a[href="#libro"]{display:none}}
+
+/* Presentazione e discussione del capitolo */
+.head{border-bottom:0;min-height:5.45rem}
+.intro{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:0 0 1rem;border-bottom:1px solid var(--line)}
+.intro p{font:1rem/1.5 var(--text);color:var(--muted);text-wrap:balance}
+.intro nav{display:flex}
+.intro a{border:0;color:var(--red);font-size:.94rem;flex:none}
+.intro a:hover{color:var(--ink)}
+@media(max-width:930px){
+  .intro p,.intro a{font-size:.85rem}
+}
+@media(max-width:790px){
+  .head{min-height:4.7rem}
+  .intro{flex-direction:column;gap:.25rem;padding-bottom:.45rem}
+  .intro a{padding:.5rem 0}
+}
+@media(max-width:350px){
+  .head .logo{font-size:1.6rem}
+  .head .mobile-index{font-size:.88rem}
+}

@@ -109,12 +109,13 @@ def build(p):
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="stile.css?v=3"><script defer src="lettura.js?v=3"></script></head>
+<link rel="stylesheet" href="stile.css?v=4"><script defer src="lettura.js?v=3"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
 <nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Chi è Dubbio?</a><a href="#libro">Il libro</a></nav>
 <a class="mobile-index" href="#puntate">Capitoli</a><a href="#libro" class="btn outline">{icon("leggi")}Il libro</a>
-<button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button></div></header>
+<button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button></div>
+<div class="wrap intro"><p>Un gatto nero, un umano e qualche dubbio sulla nostra vita digitale.</p><nav aria-label="Discussione">{external(p['link'],'Discutiamone su LinkedIn')}</nav></div></header>
 <main>
 <section class="wrap hero" aria-labelledby="titolo">
 <div class="eyebrow">{icon("zampa")}{label(p)} <i aria-hidden="true">/</i> <span>{e(p.get("etichetta",p["tema"]))}</span></div>
