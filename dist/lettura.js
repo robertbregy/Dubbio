@@ -85,7 +85,7 @@ for (const btn of document.querySelectorAll('.share')) btn.onclick = async () =>
 };
 
 // Un solo segnalibro per la raccolta, conservato nel browser.
-const key = 'Dubbio:segnalibro';
+const key = 'Dubbio:elio:segnalibro';
 const resume = find('#resume');
 const lines = Array.from(document.querySelectorAll('.chapter p'));
 function showBookmark() {

@@ -48,7 +48,7 @@ def external(url,name):
     return f'<a class="line" rel="noopener noreferrer" target="_blank" href="{e(url)}">{name}</a>'
 def film(p,style='hot'):
     if not p.get('video'): return ''
-    return f'''<a class="btn {style}" data-film href="{e(p["video"])}" data-txt="{e(p.get("trascrizione",""))}" data-title="{title(p)}">{icon('play')}Guarda il corto <span>{e(p["durata"])}</span></a>'''
+    return f'''<a class="btn {style}" data-film href="{e(p["video"])}?v=elio" data-txt="{e(p.get("trascrizione",""))}{'?v=elio' if p.get('trascrizione') else ''}" data-title="{title(p)}">{icon('play')}Guarda il corto <span>{e(p["durata"])}</span></a>'''
 def title(p):
     return e(' '.join(p['apertura'].split()))
 
@@ -80,7 +80,7 @@ def build(p):
     question=e(p['domanda'])
     story=[]
     for i,t in enumerate(p['testo']):
-        if t==p['domanda']:
+        if t==p.get('domanda_post',p['domanda']):
             story.append(f'<div class="pull"><blockquote>{text(t)}</blockquote><button class="link share">{icon("condividi")}Condividi la domanda</button></div>')
         else: story.append('<p>'+e(t)+'</p>')
         if i==2 and p.get('manifesto'):
@@ -96,8 +96,8 @@ def build(p):
     chapter=''.join(f'<p id="riga-{n}">{e(t)}</p>' for n,t in enumerate(p.get('racconto',[]),1))
     if chapter:
         chapter=f'<div class="copy chapter">{chapter}</div>'
-        selection=f'<div class="choice"><a href="#originale" class="line" data-post>Dal post su LinkedIn</a><a href="#striscia" class="line">La striscia</a></div>'
-        left=f'<details id="originale"><summary>Dal post su LinkedIn</summary><div class="meta">Rielaborazione del post del {pub}</div><h3>{e(p["titolo"])}</h3><div class="copy">{left}</div></details>'
+        selection=f'<div class="choice"><a href="#originale" class="line" data-post>Dopo la storia</a><a href="#striscia" class="line">La striscia</a></div>'
+        left=f'<details id="originale"><summary>Dopo la storia</summary><h3>{e(p["titolo"])}</h3><div class="copy">{left}</div></details>'
     else:
         selection=''
         left=f'<div class="copy">{left}</div>'
@@ -109,10 +109,10 @@ def build(p):
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="stile.css?v=4"><script defer src="lettura.js?v=3"></script></head>
+<link rel="stylesheet" href="stile.css?v=5"><script defer src="lettura.js?v=4"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
-<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Chi è Dubbio?</a><a href="#libro">Il libro</a></nav>
+<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Elio e Dubbio</a><a href="#libro">Il libro</a></nav>
 <a class="mobile-index" href="#puntate">Capitoli</a><a href="#libro" class="btn outline">{icon("leggi")}Il libro</a>
 <button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button></div>
 <div class="wrap intro"><p>Un gatto nero, un umano e qualche dubbio sulla nostra vita digitale.</p><nav aria-label="Discussione">{external(p['link'],'Discutiamone su LinkedIn')}</nav></div></header>
@@ -129,12 +129,12 @@ def build(p):
 <article>
 <div class="meta"><b>{author}</b> <span>{pub}</span><span>{minutes} min di lettura</span></div>
 <h2>{text(' '.join(p['apertura'].split()))}</h2>
-<p class="subtitle">{e(p["capitolo"])}</p>
+<p class="subtitle">{e(p["capitolo"])} · Racconta Elio</p>
 {selection}{chapter}{left}
-{external(p['link'],'Apri l’originale su LinkedIn')}</article>
+{external(p['link'],'Leggi il post su LinkedIn')}</article>
 <aside id="striscia">
-<div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
-<a href="{e(p["fumetto"])}" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{e(p["fumetto"])}" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
+<div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
+<a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{e(p["fumetto"])}?v=elio" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
 <details class="script"><summary>Leggi la striscia in testo</summary><p>{e(p["descrizione"])}</p></details>
 </aside>
 </section>
@@ -142,26 +142,29 @@ def build(p):
 <section class="wrap archive" id="puntate"><h2>Capitoli<span class="red">.</span></h2>
 <ul>{extra}</ul></section>
 <section class="wrap duo reader" id="lettori">
-<div><h2>I vostri dubbi<span class="red">.</span></h2><p>Dal dialogo su LinkedIn, in sintesi.</p>
+<div><h2>I vostri dubbi<span class="red">.</span></h2><p>Dai commenti su LinkedIn, in breve.</p>
 {external(p['link'],'Partecipa alla conversazione')}</div><div class="list">{reader}</div></section>
 <section class="dark" id="libro"><div class="wrap duo">
 <div><div class="eyebrow">{icon("leggi")}Il libro</div><h2>Le avventure di Dubbio<span class="red">.</span></h2>
-<p>Un capitolo, due pagine. A sinistra il racconto, a destra la striscia. Ogni volta che torno a scrivere, il gatto si prende un’altra pagina.</p>
-<div class="actions"><a href="Dubbio.pdf" class="btn light" download="Dubbio.pdf">{icon("pdf")}Scarica il PDF</a>
-<a class="line" href="Dubbio.pdf" target="_blank" rel="noopener">Sfoglia il libro</a></div>
+<p>A sinistra Elio racconta come sono andate le cose. A destra Dubbio si prende l’ultima parola.</p>
+<div class="actions"><a href="Dubbio.pdf?v=elio" class="btn light" download="Dubbio.pdf">{icon("pdf")}Scarica il PDF</a>
+<a class="line" href="Dubbio.pdf?v=elio" target="_blank" rel="noopener">Sfoglia il libro</a></div>
 <p class="fine">Edizione del {e(data["edizione"])}{size}</p></div>
-<a class="spread" href="Dubbio.pdf#page={page}" target="_blank" rel="noopener" aria-label="Apri il {label(p).lower()} nel PDF">
-<img width="687" height="1050" loading="lazy" src="{preview(p,'sinistra')}.jpg" alt=""><img width="687" height="1050" loading="lazy" src="{preview(p,'destra')}.jpg" alt=""></a>
+<a class="spread" href="Dubbio.pdf?v=elio#page={page}" target="_blank" rel="noopener" aria-label="Apri il {label(p).lower()} nel PDF">
+<img width="687" height="1050" loading="lazy" src="{preview(p,'sinistra')}.jpg?v=elio" alt=""><img width="687" height="1050" loading="lazy" src="{preview(p,'destra')}.jpg?v=elio" alt=""></a>
 </div></section>
-<section id="chi" class="wrap duo who">
-<img width="1122" height="1402" loading="lazy" src="media/invio.webp" alt="Dubbio con una zampa sul tasto Invio. Sullo sfondo, il lago di Lugano.">
-<div><div class="eyebrow">{icon('zampa')}Chi è Dubbio?</div><h2>Il gatto nero che ti attraversa lo schermo<span class="red">.</span></h2>
-<p>Il gatto nero del post di Natale ha deciso di restare.</p>
-<p>Si è sistemato sulla mia scrivania e ha preso la fastidiosa abitudine di mettersi tra me e lo schermo, con una zampa sul tasto Invio, ogni volta che ritiene che io stia per fare una stupidaggine.</p>
-<p>Devo ammettere che interviene più spesso di quanto avrei immaginato.</p>
-<p>L’ho chiamato Dubbio.</p>
-{external('https://www.linkedin.com/posts/robert-bregy-174652181_il-gatto-nero-del-post-di-natale-ha-deciso-share-7543337613898870785-AVwE','Leggi la presentazione su LinkedIn')}
-</div></section>
+<section id="chi" class="wrap cast" aria-labelledby="personaggi">
+<h2 id="personaggi">Elio e Dubbio<span class="red">.</span></h2>
+<div class="portraits">
+<article id="elio"><div class="portrait"><img src="media/risposta-aperta.jpg?v=elio" alt="" loading="lazy"></div>
+<div><h3>Elio</h3><p class="speaker">Secondo Dubbio</p></div>
+<p>«È il papà che abita a casa mia. A tavola dice sempre a suo figlio di mettere via il telefono. Ieri il bambino gli ha chiesto che ore fossero. Elio ha preso il telefono. Sono passati venti minuti e ancora non sappiamo che ore sono.»</p></article>
+<article id="dubbio"><div class="portrait"><img src="media/quiz.jpg" alt="" loading="lazy"></div>
+<div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>
+<p>«L’ho disegnato per fare gli auguri di Natale. Il giorno dopo è sceso dallo schermo e si è seduto sul tasto Invio. Per farlo spostare devo spiegargli cosa sto per mandare e a chi. A volte, quando ho finito di spiegarglielo, cancello tutto.»</p></article>
+</div>
+<a class="line" href="natale.html#testo">Come si sono conosciuti →</a>
+</section>
 </main>
 <footer class="wrap">{logo}<span>Una rubrica di {author}</span><a href="#inizio">Torna in alto</a></footer>
 <dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a></dialog>
