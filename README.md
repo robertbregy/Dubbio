@@ -11,6 +11,14 @@ Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a
 
 Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Dopo la striscia si può passare al capitolo successivo. I numeri degli scambi con i lettori rimangono stabili anche se si cambia lo scambio in evidenza. Il libro con indice è in `dist/Dubbio.pdf`. Da ogni capitolo del libro si può tornare al racconto, al corto o alla discussione sul sito. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
 
+## Standard audio dei corti
+
+Standard sonoro · In punta di zampe
+
+Aprire direttamente sul racconto con la base «In punta di zampe». Usare la stessa registrazione fino all’ultima immagine, anche sotto la battuta finale. Adattarne la durata conservando l’intonazione. Per storie più lunghe, riprendere una frase intera con una breve dissolvenza incrociata prima della coda. Mantenere il ritmo nei cambi di scena. Abbassare il volume localmente per lasciare spazio agli effetti. I dialoghi restano scritti.
+
+Dopo l’ultimo fotogramma della storia, inserire 24 fotogrammi di nero e silenzio a 24 fps. Poi mostrare per 6 secondi il cartello della serie con numero, titolo e autore. Far coincidere il primo attacco di «Pizzicato 07» con la comparsa del cartello e lasciare risuonare l’ultima nota. La sigla compare solo qui.
+
 ## Aggiungere un capitolo
 
 1. Inserire le nuove immagini e l’eventuale video con trascrizione in `dist/media/`.
