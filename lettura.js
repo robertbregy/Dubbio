@@ -116,11 +116,17 @@ window.addEventListener('scroll',()=>{
 },{passive:true});
 window.addEventListener('pagehide',remember);
 
-// La correzione di Dubbio. Il link alla pagina iniziale resta sempre attivo.
+// Sul touch la penna riparte quando il logo torna in vista.
 for (const logo of document.querySelectorAll('.logo')) {
-  let timer, hover = false, focus = false;
+  let timer, auto, hover = false, focus = false;
   const show = () => {
     clearTimeout(timer);
+    clearTimeout(auto);
+    if (logo.classList.contains('marked')) {
+      for (const path of logo.querySelectorAll('.ink path')) {
+        for (const animation of path.getAnimations()) animation.currentTime = 0;
+      }
+    }
     logo.classList.add('marked');
   };
   const leave = () => {
@@ -133,29 +139,43 @@ for (const logo of document.querySelectorAll('.logo')) {
     hover = true;
     show();
   });
-  logo.addEventListener('pointerleave', () => { hover = false; leave(); });
+  logo.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch') return;
+    hover = false;
+    leave();
+  });
   logo.addEventListener('focus', () => {
     focus = logo.matches(':focus-visible');
-    if (focus) show();
+    if (focus && !hover) show();
   });
   logo.addEventListener('blur', () => { focus = false; leave(); });
-  if (logo.closest('header') && matchMedia('(hover: none) and (pointer: coarse)').matches &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const key = 'Dubbio:correzione';
-    const observer = new IntersectionObserver(entries => {
-      clearTimeout(auto);
-      if (!entries[0].isIntersecting) return;
-      auto = setTimeout(() => {
-        observer.disconnect();
-        try {
-          if (sessionStorage.getItem(key)) return;
-          sessionStorage.setItem(key, '1');
-        } catch {}
-        show();
-        setTimeout(leave, 800);
-      }, 2200);
-    }, {threshold: .9});
-    let auto;
+  if (!matchMedia('(any-pointer: coarse)').matches) continue;
+  let armed = true;
+  const schedule = () => {
+    clearTimeout(auto);
+    auto = setTimeout(() => {
+      if (hover || focus || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      show();
+      timer = setTimeout(leave, 800);
+    }, 850);
+  };
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio === 0) {
+        armed = true;
+        clearTimeout(auto);
+        if (!hover && !focus) logo.classList.remove('marked');
+      } else if (armed && entry.intersectionRatio >= .85) {
+        armed = false;
+        schedule();
+      }
+    }
+  }, {threshold: [0, .01, .85]});
+  observer.observe(logo);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    armed = true;
+    observer.disconnect();
     observer.observe(logo);
-  }
+  });
 }
