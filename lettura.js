@@ -1,17 +1,49 @@
 const find = s => document.querySelector(s);
 const menu = find('#toggle');
+const sections = find('#voci');
+const mobile = window.matchMedia('(max-width:790px)');
 const setMenu = open => {
   menu.setAttribute('aria-expanded', String(open));
   find('.head').classList.toggle('active', open);
 };
-menu.onclick = () => setMenu(menu.getAttribute('aria-expanded') !== 'true');
+const menuOpen = () => menu.getAttribute('aria-expanded') === 'true';
+const menuLinks = () => Array.from(sections.querySelectorAll('a')).filter(a => a.getClientRects().length);
+menu.onclick = () => setMenu(!menuOpen());
+mobile.addEventListener('change', () => setMenu(false));
+document.addEventListener('focusin', ev => {
+  if (menuOpen() && !menu.contains(ev.target) && !sections.contains(ev.target)) setMenu(false);
+});
+sections.addEventListener('click', ev => {
+  const link = ev.target.closest('a');
+  if (!link || !menuOpen()) return;
+  setMenu(false);
+  const target = link.hash && document.getElementById(link.hash.slice(1));
+  if (target) {
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+  } else menu.focus();
+});
 document.addEventListener('click', ev => {
-  if (!menu.contains(ev.target)) setMenu(false);
+  if (menuOpen() && !menu.contains(ev.target)) setMenu(false);
 });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+  if (!mobile.matches) return;
+  if (ev.key === 'Escape' && menuOpen()) {
     setMenu(false);
     menu.focus();
+    return;
+  }
+  if (ev.target === menu && ['ArrowDown','ArrowUp'].includes(ev.key)) {
+    ev.preventDefault();
+    setMenu(true);
+    menuLinks().at(ev.key === 'ArrowDown' ? 0 : -1)?.focus();
+  } else if (menuOpen() && sections.contains(ev.target)) {
+    const links = menuLinks(), index = links.indexOf(ev.target);
+    const move = {ArrowDown:(index+1)%links.length, ArrowUp:index-1, Home:0, End:-1};
+    if (Object.hasOwn(move,ev.key)) {
+      ev.preventDefault();
+      links.at(move[ev.key]).focus();
+    }
   }
 });
 // Un collegamento condiviso apre direttamente il contenuto scelto.
