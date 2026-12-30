@@ -1,0 +1,83 @@
+{
+  "edizione": "30 dicembre 2026",
+  "titolo": "Le avventure di Dubbio",
+  "sottotitolo": "Il gatto nero che ti attraversa lo schermo.",
+  "autore": "Robert Bregy",
+  "puntate": [
+    {
+      "id": "natale",
+      "numero": 0,
+      "data": "26 dicembre 2026",
+      "titolo": "Per fortuna il Natale è finito.",
+      "tema": "Gli auguri di Natale",
+      "domanda": "Al quinto inoltro, sappiamo ancora nelle mani di chi è finita quella fotografia?",
+      "illustrazione": "media/dubbio.jpg",
+      "fumetto": "media/nonna.jpg",
+      "descrizione": "Il papà dice «L’ho mandata solo alla nonna». La nonna esclama «Oh, che bello il mio nipote! Lo mando a tutti i miei contatti!». Dubbio commenta «Anche l’idraulico della nonna lo trova bellissimo».",
+      "video": "media/natale.mp4",
+      "link": "https://www.linkedin.com/posts/robert-bregy-174652181_per-fortuna-il-natale-%C3%A8-finito-anche-quest-share-7542692956592328704-Q7kE",
+      "testo": [
+        "Anche quest’anno sono sopravvissuto alla tradizionale rassegna fotografica delle famiglie in posa davanti all’albero di Natale, possibilmente con i maglioni coordinati.",
+        "Alla già abbondante produzione natalizia ha dato un generoso contributo anche l’intelligenza artificiale generativa. Ne ho fatto uso anch’io, peraltro. E devo riconoscere che, con il gatto che vedete qui, ho voluto esprimere al meglio il mio spirito natalizio.",
+        "Ho pensato di ricambiare gli auguri con questa immagine. Ve la lascio, dovesse tornarvi utile.",
+        "Al di là della provocazione, c’è una questione che trovo sempre più paradossale.",
+        "Dedichiamo enormi risorse alla protezione dei dati personali, alla sicurezza informatica e alla regolamentazione dell’intelligenza artificiale. Ci interroghiamo sulle responsabilità delle grandi piattaforme tecnologiche e pretendiamo, giustamente, maggiori tutele per i minori.",
+        "Poi arriva Natale e distribuiamo spontaneamente le immagini dei nostri figli all’intera rubrica telefonica.",
+        "Con la serenità di chi ritiene di conoscere tutti i destinatari.",
+        "Del primo invio, naturalmente.",
+        "Al quinto inoltro, sappiamo ancora nelle mani di chi è finita quella fotografia?",
+        "Mi interesso e mi occupo da tempo di sovranità digitale e sono sempre più convinto che una delle sue espressioni più concrete sia la libertà di ciascuno di decidere quanto di sé rendere pubblico, quando farlo e con chi condividerlo.",
+        "Una libertà che rivendichiamo con grande determinazione per noi stessi e che, con sorprendente disinvoltura, esercitiamo per conto dei nostri figli.",
+        "Quando saranno abbastanza grandi da poter decidere autonomamente quale immagine di sé dare al mondo, quanta parte della loro identità digitale avremo già costruito e distribuito senza aver mai chiesto loro un parere?",
+        "Ci preoccupiamo molto del mondo digitale che lasceremo ai nostri figli. Forse dovremmo iniziare a preoccuparci anche di quanto dei nostri figli stiamo lasciando al mondo digitale.",
+        "I figli sono un dono. La loro privacy, invece, non rientra tra i regali di Natale.",
+        "Buone feste a tutti. Anche a chi, dopo aver ricevuto la mia risposta, mi ha probabilmente cancellato dalla rubrica."
+      ],
+      "lettori": [
+        [
+          "E se la foto la pubblicano i parenti?",
+          "Una madre racconta di aver aspettato la maggiore età del figlio prima di pubblicare una sua foto. La parte più difficile è stata convincere i parenti, che a ogni riunione di famiglia avevano già il telefono in mano."
+        ],
+        [
+          "Quanto costa pensarci due volte?",
+          "A Natale un lettore ha rispolverato la Polaroid. In famiglia hanno accettato di tenere le fotografie fuori dalla rete. L’unica riserva riguarda il prezzo delle pellicole."
+        ],
+        [
+          "A chi volevamo farla vedere?",
+          "C’è chi si chiede perché ogni momento della vita debba diventare pubblico. Un altro lettore si domanda quanto pesino gli algoritmi quando il piacere di condividere qualcosa con qualcuno diventa il desiderio di farsi vedere da tutti."
+        ]
+      ],
+      "apertura": "Solo alla\nnonna?",
+      "etichetta": "Natale 2026",
+      "alt": "Dubbio, gatto nero con il berretto di Natale, il telefono in una zampa e una fotografia nell’altra. La coda disegna un punto interrogativo.",
+      "durata": "0:22",
+      "trascrizione": "media/natale.txt",
+      "manifesto": "media/manifesto.webp",
+      "capitolo": "Il giorno dopo Natale",
+      "racconto": [
+        "Il 26 dicembre ho riaperto l’immagine degli auguri per togliere al gatto il cappello. È sparito anche il gatto.",
+        "L’ho ritrovato sulla tastiera, seduto sul tasto Invio.",
+        "«Ti sposti?»",
+        "«A chi la mandi?»",
+        "Che per spedire una fotografia dovessi rendere conto a un gatto che avevo fatto disegnare io, per giunta il giorno prima, mi sembrava francamente eccessivo.",
+        "«Alla nonna.»",
+        "Ha alzato la zampa. Ho premuto Invio.",
+        "«E la nonna?»",
+        "«La nonna cosa?»",
+        "«A chi la manda?»",
+        "Ho ripreso in mano il telefono. Sotto la fotografia c’erano due spunte blu. Sapevo perfino a che ora l’aveva vista.",
+        "Per rispondere alla domanda del gatto non avevo la più pallida idea di dove guardare.",
+        "Mio figlio, passando dietro la sedia, ha dato un’occhiata allo schermo.",
+        "«Papà, proprio quella dovevi mandarle? Ho gli occhi chiusi.»",
+        "Ho ingrandito la fotografia. Aveva ragione.",
+        "Mi ero preoccupato di chi l’avrebbe ricevuta. All’unico che ci compariva non avevo chiesto niente.",
+        "Il gatto, nel frattempo, si era sistemato sul maglione che avevo lasciato sulla sedia.",
+        "«Tu come ti chiami?»",
+        "«Vedo che cominci a farti delle domande.»",
+        "L’ho chiamato Dubbio.",
+        "Il mattino dopo il computer mi ha chiesto di dimostrare di essere maggiorenne. Prima ancora di cercare il documento, ho guardato sulla sedia.",
+        "Era già sulla tastiera."
+      ]
+    }
+  ]
+}
