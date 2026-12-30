@@ -91,7 +91,7 @@ def conversation(p):
     <b>Dubbio</b><p>«{e(notes['finale'])}»</p></div></div></div>'''
 
 def build(p):
-    logo='<a class="logo" href="index.html?v=elio" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le avventure di</small> Dubbio<span class="red">.</span></span></a>'
+    logo='<a class="logo" href="index.html?v=elio" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le<span class="ink" aria-hidden="true"><svg viewBox="0 0 50 27" class="hand"><path pathLength="1" d="M15 14C11 8 1 19 4 24C7 29 17 14 21 2C18 10 11 26 17 24Q21 23 27 12C20 28 27 28 38 10C37 16 46 20 39 24Q35 26 32 22Q37 24 47 16"/><path pathLength="1" d="M29 6l.5-1"/></svg><svg viewBox="0 0 12 10" class="insert"><path pathLength="1" d="M1 9L6 1L11 8"/></svg></span> avventure di</small> Dubbio<span class="red">.</span></span></a>'
     opening=text(p['apertura']).replace('\n','<br>')
     reader=conversation(p)
     author=e(data['autore'])
@@ -127,7 +127,7 @@ def build(p):
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="stile.css?v=7"><script defer src="lettura.js?v=4"></script></head>
+<link rel="stylesheet" href="stile.css?v=dis1"><script defer src="lettura.js?v=dis1"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
 <nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#puntate">Capitoli</a><a href="#lettori">I vostri dubbi</a><a href="#chi">Elio e Dubbio</a><a href="#libro">Il libro</a></nav>
