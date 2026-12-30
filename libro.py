@@ -13,6 +13,7 @@ from reportlab.pdfbase import pdfmetrics, pdfdoc
 from reportlab.pdfbase.ttfonts import TTFont
 
 rl_config.useA85 = 0  # Mantiene i JPEG originali, senza ricodifica.
+SITE = "https://robertbregy.github.io/Dubbio/"
 W, H, M = 612, 936, 55
 K, R, GRAY = "#181819", "#d83124", "#504E4B"
 WHITE, LINE, YELLOW = "#ffffff", "#cecec9", "#ffbb29"
@@ -86,7 +87,7 @@ class Libro:
             pdfmetrics.registerFont(TTFont(face,str(self.out/'font'/path)))
         self.file = self.out/'Dubbio.pdf'
         self.c = canvas.Canvas(str(self.file), pagesize=(W,H), pageCompression=1,
-                               initialFontName='Sans', pdfVersion=(1,6))
+                               initialFontName='Sans', pdfVersion=(1,6), invariant=1)
         self.c.setAuthor(self.data['autore'])
         self.c.setTitle(self.data['titolo'] + ' · ' + self.data['sottotitolo'])
         self.c.setSubject('Edizione del ' + self.data['edizione'])
@@ -139,6 +140,14 @@ class Libro:
         if alt:
             self.c.addLiteral('EMC')
 
+    def web_link(self, x, y, url, label, align='center', color='#b52920', size=13.2):
+        length = self.text(x,y,label,'SansB',size,color,align)
+        left = x - length*{'center':.5, 'left':0, 'right':1}[align]
+        self.c.setStrokeColor(HexColor(color))
+        self.c.setLineWidth(.7)
+        self.c.line(left,H-y-3,left+length,H-y-3)
+        self.c.linkURL(url,(left-7,H-y-14,left+length+7,H-y+21),relative=0,thickness=0)
+
     def cover(self):
         self.bookmark('cover','Copertina')
         has_prefix = self.data['titolo'].startswith('Le avventure di ')
@@ -150,7 +159,8 @@ class Libro:
         self.text(W/2,285,sub,'Fine',fit(sub,'Fine',24,W-2*M),K,'center')
         self.picture(self.data.get('copertina') or self.stories[0]['illustrazione'],
                      16,323,W-32,481,'Dubbio, il gatto nero della rubrica.')
-        self.text(W/2,874,('Edizione del '+self.data['edizione']).upper(),'SansB',10.7,GRAY,'center',1.8)
+        self.web_link(W/2,847,SITE,'Leggi sul sito')
+        self.text(W/2,883,('Edizione del '+self.data['edizione']).upper(),'SansB',10.7,GRAY,'center',1.8)
         self.c.showPage()
 
     def running(self, ep, comic=False):
@@ -161,14 +171,17 @@ class Libro:
         self.rule(H-60)
         page = self.c.getPageNumber()
         self.text(W-M if comic else M,H-34,str(page),'SansB',12,K,'right' if comic else 'left')
-        self.text(W/2,H-34,'Indice','SansB',11,GRAY,'center')
-        self.c.linkRect('Indice','index',(W/2-29,20,W/2+29,51),relative=0,thickness=0)
+        url = SITE + ep['id'] + '.html'
+        x = W-135 if comic else 135
+        self.text(x,H-34,'Indice','SansB',13,GRAY,'center')
+        self.c.linkRect('Indice','index',(x-32,17,x+32,53),relative=0,thickness=0)
         if comic:
-            self.text(M,H-34,self.data['autore'],'Sans',11,GRAY)
-        elif ep.get('link'):
-            label='Post su LinkedIn'
-            length = self.text(W-M,H-34,label,'SansB',11,R,'right')
-            self.c.linkURL(ep['link'],(W-M-length-4,20,W-M+4,51),relative=0,thickness=0)
+            self.web_link(M,H-34,url,'Capitolo e corto','left')
+            self.web_link(W/2,H-34,url+'#lettori','I vostri dubbi',color=GRAY)
+        else:
+            self.web_link(W/2,H-34,url+'#testo','Leggi sul sito')
+            if ep.get('link'):
+                self.web_link(W-M,H-34,ep['link'],'Post su LinkedIn','right',GRAY,12.5)
 
     def article(self, ep, seq):
         self.bookmark('chapter'+str(seq),chapter_label(ep)+' · '+chapter_title(ep))
@@ -283,6 +296,7 @@ class Libro:
                             qy+=size*1.19
                             self.text(M,qy,line,'Fraunces',size,WHITE,tracking=-.7)
             self.eyes(W/2,800)
+            self.web_link(W/2,H-55,SITE,'Vai al sito',color=YELLOW,size=14)
             self.brand(M,H-55,26,False,WHITE)
             self.text(W-M,H-57,self.data['autore'],'SansB',13.4,WHITE,'right')
             self.c.showPage()

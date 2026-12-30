@@ -11,7 +11,7 @@
       "data": "26 dicembre 2026",
       "titolo": "Le altre sedici",
       "tema": "Gli auguri di Natale",
-      "domanda": "«Elio, come si fa a cancellarla per tutti?»",
+      "domanda": "«E la nonna a chi la manda?»",
       "illustrazione": "media/dubbio.jpg",
       "fumetto": "media/nonna.jpg",
       "descrizione": "Il papà dice «L’ho mandata solo alla nonna». La nonna esclama «Oh, che bello il mio nipote! Lo mando a tutti i miei contatti!». Dubbio commenta «Anche l’idraulico della nonna lo trova bellissimo».",
@@ -93,7 +93,8 @@
         "gatto": "Elio, se tuo figlio volesse mandare una tua foto nella chat della classe…",
         "replica": "Prima dovrebbe chiedermelo!",
         "finale": "Appunto."
-      }
+      },
+      "citazione": "«E la nonna a chi la manda?»"
     },
     {
       "id": "verifica-eta",

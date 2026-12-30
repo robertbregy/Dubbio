@@ -7,6 +7,7 @@ from hashlib import sha256
 
 root = Path(__file__).resolve().parent
 dist = root/'dist'
+site = 'https://robertbregy.github.io/Dubbio/'
 data = json.loads((root/'puntate.json').read_text(encoding='utf8'))
 eps = data['puntate']
 assert len(set(p['id'] for p in eps)) == len(eps)
@@ -23,6 +24,8 @@ def preview(p, side):
     return f'media/{prefix}{side}'
 
 if '--solo-web' not in sys.argv:
+    from anteprime import genera
+    genera(dist,data)
     subprocess.run([sys.executable,str(root/'libro.py'),str(root)],check=True)
     for n,p in enumerate(eps,1):
         for side,page in [('sinistra',n*2),('destra',n*2+1)]:
@@ -63,6 +66,30 @@ def film(p,style='hot'):
 def title(p):
     return e(' '.join(p['apertura'].split()))
 
+def social(p):
+    url = f'{site}{p["id"]}.html'
+    image = f'{site}media/anteprima-{p["id"]}.jpg'
+    heading = title(p) + ' · Le avventure di Dubbio'
+    description = e(p['domanda']) + ' ' + e(data['sottotitolo'])
+    alt = title(p) + ' ' + e(p['alt'])
+    return f'''<link rel="canonical" href="{url}">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Le avventure di Dubbio">
+<meta property="og:title" content="{heading}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{image}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{heading}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{image}">
+<meta name="twitter:image:alt" content="{alt}">'''
+
 def thumb(p):
     return f'<img width="1402" height="1122" loading="lazy" src="{e(p["illustrazione"])}" alt="">'
 
@@ -96,7 +123,7 @@ def conversation(p):
     if not notes:
         return '<div class="list">'+threads+'</div>'
     return f'''<div class="opening"><p>{e(notes['apertura'])}</p>
-    <div class="answer"><b>Robert</b><blockquote>{e(notes['risposta'])}</blockquote></div></div>
+    <div class="answer"><b>Robert</b><p>{e(notes['risposta'])}</p></div></div>
     <div class="list">{threads}</div>
     <div class="coda"><p>{e(notes['chiusura'])}</p>
     <div class="banter"><img src="gatto.svg" alt="" width="54" height="47">
@@ -123,9 +150,12 @@ def build(p):
     to_readers=''
     if p.get('in_evidenza'):
         n=p['in_evidenza']
-        topic=e(p['lettori'][n-1][0])
-        to_readers=f'<a href="#scambio-{n}" class="question" data-open="scambio-{n}"><span>{icon("striscia")}I vostri dubbi</span><b>{topic} <span aria-hidden="true">↓</span></b></a>'
+        to_readers=f'<a href="#scambio-{n}" class="link" data-open="scambio-{n}">{icon("striscia")}Leggi lo scambio in evidenza <span aria-hidden="true">↓</span></a>'
     pos=eps.index(p)
+    next_chapter=''
+    if pos+1 < len(eps):
+        following=eps[pos+1]
+        next_chapter=f'<a class="continue" href="{following["id"]}.html#testo"><span>Continua con il {label(following).lower()}</span><b>{title(following)} <span aria-hidden="true">→</span></b></a>'
     start=f'<span>È la prima volta che incontri Dubbio? </span><a class="line" href="{eps[0]["id"]}.html#testo">Comincia dall’inizio →</a>' if pos else ''
     page=2*(eps.index(p)+1)
     pub=e(p['data'])
@@ -144,13 +174,15 @@ def build(p):
 <title>Le avventure di Dubbio · {e(p["apertura"].replace(chr(10)," "))} | {author}</title>
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
+{social(p)}
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('lettura.js')}"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
-<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#puntate">Capitoli</a><a href="#chi">I personaggi</a><a href="#libro">Il libro</a></nav>
-<a class="mobile-index" href="#puntate">Capitoli</a><a href="#libro" class="btn outline">{icon("leggi")}Il libro</a>
-<button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button></div>
+<a class="mobile-index" href="#puntate">Capitoli</a>
+<button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button>
+<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#puntate">Capitoli</a><a href="#chi">I personaggi</a><a href="#libro">Il libro</a>{external(p['link'],'Discutiamone su LinkedIn ↗')}</nav>
+<a href="#libro" class="btn outline">{icon("leggi")}Il libro</a></div>
 <div class="wrap intro"><p>Un papà, suo figlio e un gatto nero seduto sul tasto Invio.</p><nav aria-label="Discussione">{external(p['link'],'Discutiamone su LinkedIn')}</nav></div></header>
 <main>
 <section class="wrap hero" aria-labelledby="titolo">
@@ -166,13 +198,13 @@ def build(p):
 <div class="meta"><b>{author}</b> <span>{pub}</span><span>{minutes} min di lettura</span></div>
 <h2>{text(' '.join(p['apertura'].split()))}</h2>
 <p class="subtitle">{e(p["capitolo"])} · Racconta Elio</p>
-{selection}{chapter}{left}
-{to_readers}</article>
+{selection}{chapter}{left}</article>
 <aside id="striscia">
 <div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
 <a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{e(p["fumetto"])}?v=elio" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
 <details class="script"><summary>Leggi la striscia in testo</summary><p>{e(p["descrizione"])}</p></details>
 </aside>
+<div class="after-story">{next_chapter}{to_readers}</div>
 </section>
 <section class="wrap duo reader voices" id="lettori" aria-labelledby="discussione">
 <div class="readers-intro"><h2 id="discussione">I vostri dubbi<span class="red">.</span></h2>
@@ -184,11 +216,11 @@ def build(p):
 <section class="dark" id="libro"><div class="wrap duo">
 <div><div class="eyebrow">{icon("leggi")}Il libro</div><h2>Le avventure di Dubbio<span class="red">.</span></h2>
 <p>A sinistra Elio racconta la sua versione. A destra c’è la striscia. Ogni tanto le due versioni coincidono.</p>
-<div class="actions"><a href="Dubbio.pdf?v=elio" class="btn light" download="Dubbio.pdf">{icon("pdf")}Scarica il PDF</a>
-<a class="line" href="Dubbio.pdf?v=elio" target="_blank" rel="noopener">Sfoglia il libro</a></div>
+<div class="actions"><a href="{resource('Dubbio.pdf')}" class="btn light" download="Dubbio.pdf">{icon("pdf")}Scarica il PDF</a>
+<a class="line" href="{resource('Dubbio.pdf')}" target="_blank" rel="noopener">Sfoglia il libro</a></div>
 <p class="fine">Edizione del {e(data["edizione"])}{size}</p></div>
-<a class="spread" href="Dubbio.pdf?v=elio#page={page}" target="_blank" rel="noopener" aria-label="Apri il {label(p).lower()} nel PDF">
-<img width="687" height="1050" loading="lazy" src="{preview(p,'sinistra')}.jpg?v=elio" alt=""><img width="687" height="1050" loading="lazy" src="{preview(p,'destra')}.jpg?v=elio" alt=""></a>
+<a class="spread" href="{resource('Dubbio.pdf')}#page={page}" target="_blank" rel="noopener" aria-label="Apri il {label(p).lower()} nel PDF">
+<img width="687" height="1050" loading="lazy" src="{resource(preview(p,'sinistra')+'.jpg')}" alt=""><img width="687" height="1050" loading="lazy" src="{resource(preview(p,'destra')+'.jpg')}" alt=""></a>
 </div></section>
 <section id="chi" class="wrap cast" aria-labelledby="personaggi">
 <h2 id="personaggi">I personaggi<span class="red">.</span></h2>

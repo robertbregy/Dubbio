@@ -9,14 +9,14 @@ Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a
 
 ## Leggere
 
-Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Il libro con indice è in `dist/Dubbio.pdf`. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
+Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Dopo la striscia si può passare al capitolo successivo. I numeri degli scambi con i lettori rimangono stabili anche se si cambia lo scambio in evidenza. Il libro con indice è in `dist/Dubbio.pdf`. Da ogni capitolo del libro si può tornare al racconto, al corto o alla discussione sul sito. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
 
 ## Aggiungere un capitolo
 
 1. Inserire le nuove immagini e l’eventuale video con trascrizione in `dist/media/`.
 2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello del capitolo zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la scena «Dopo la storia», `domanda_post` la battuta da condividere e `lettori` gli scambi coi lettori. Il campo facoltativo `in_evidenza` indica il numero (a partire da 1) dello scambio da aprire in cima. Lasciare gli scambi nel loro ordine originale per preservare i collegamenti condivisi. La versione negli indirizzi di video, trascrizioni, fogli di stile e script dipende dal contenuto del file. Verificare che il papà si chiami Elio anche nei fumetti, nei corti, nei testi alternativi e nelle trascrizioni. Robert firma la rubrica. L’indice cronologico si aggiorna automaticamente.
 3. Usare Python 3.10 o successivo, installare Poppler con il comando `pdftoppm` disponibile e installare le dipendenze con `python3 -m pip install -r requirements.txt`.
-4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
+4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Il modulo `anteprime.py` impagina le immagini da 1200 × 630 pixel per i collegamenti condivisi. Controllare che il titolo entri nelle due righe di `apertura`. In caso di cambio di dominio aggiornare `SITE` in `libro.py` e `site` in `build.py`. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
 
 ## Pubblicare
 
