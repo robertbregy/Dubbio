@@ -116,14 +116,34 @@
       ],
       "lettori": [
         [
-          "Il primo video e gli altri cinquanta",
-          "Lo stesso lettore mi fa notare che oggi, nel tempo che ci voleva per configurare il telefonino, un ragazzo può imbattersi in una quantità di contenuti che a noi era difficile persino immaginare.",
-          "Ammettiamo pure che il primo video sia andato a cercarselo lui. Gli altri cinquanta chi glieli ha proposti?"
+          "Te lo ricordi il WAP?",
+          "Un lettore si ricorda benissimo la fatica di configurare il WAP sul suo primo telefonino. E la fantasia che ci voleva, a operazione riuscita, per capire cosa rappresentassero quei quattro pixel.",
+          "Tu alle prese con le impostazioni del WAP, io con le domande di Larry. Diciamo che, quanto a motivazione all’apprendimento, eravamo messi piuttosto bene.",
+          "Allora facevamo una fatica del diavolo a connetterci. Oggi, e parlo anche per me, ne facciamo altrettanta a disconnetterci."
         ],
         [
-          "E se fosse maggiorenne l’account?",
-          "Un lettore aspetta che gli chiedano di dimostrare di avere più di diciott’anni. Li ha già compiuti il suo account. E lui di consegnare un documento a un social non ha nessuna voglia.",
-          "L’account, purtroppo, non mi dice chi ha in mano il telefono. Ma se per entrare devo dimostrare di aver compiuto diciott’anni, perché dovrei anche dirti come mi chiamo?"
+          "Chi ha scelto il secondo video?",
+          "Lo stesso lettore mi fa notare quanti contenuti possa trovare oggi un ragazzo in pochissimo tempo. E mi ricorda che anche noi adulti facciamo fatica a fermarci.",
+          "All’epoca certi contenuti dovevamo andarceli a cercare. Oggi sono perfettamente in grado di venire a cercare noi.",
+          "Alle piattaforme che ci chiedono l’età farei anch’io una domanda. Ammettiamo pure che il primo video sia andato a cercarselo lui. Gli altri cinquanta chi glieli ha proposti?"
+        ],
+        [
+          "Il mio account è già maggiorenne",
+          "Un lettore aspetta che Google gli chieda di dimostrare la sua età. Ha già pronta la risposta. Anche se avesse aperto l’account il giorno in cui è nato, oggi avrebbe comunque più di diciott’anni.",
+          "La storia dell’account maggiorenne mi ha fatto sorridere. Poi ho riletto due parole del suo commento. A fornire un documento, scrive, “lo ero”. Disposto, s’intende.",
+          "Mi piacerebbe che, prima di chiederci l’ennesima prova della nostra identità, qualcuno si chiedesse come ha fatto a perdere la nostra fiducia."
+        ],
+        [
+          "Di chi si fidava il capitano?",
+          "Lo stesso lettore ha rivisto Star Trek con sua figlia. Il computer di bordo gli ispira più fiducia degli assistenti virtuali di oggi. Del resto, mi fa notare, non si ricorda di averlo mai visto tentare di vendere qualcosa al capitano.",
+          "Gli ho suggerito di scriverci un articolo o di contribuire alle prossime avventure di Dubbio. A ben vedere, con quella battuta aveva già cominciato."
+        ],
+        [
+          "E a noi cosa rispondiamo?",
+          "Una mamma mi racconta delle serate passate a spiegare a suo figlio il perché di un divieto. A una cert’ora, ammette, le è anche capitato di chiudere con un “perché non puoi e basta”. Poi mi chiede cosa rispondiamo, in tutta sincerità, a noi stessi.",
+          "Credo di avere anch’io una frase con cui chiudo le discussioni con me stesso.",
+          "“So quello che faccio.”",
+          "La cosa curiosa è che, se a pronunciare quella stessa frase fosse un figlio, la discussione comincerebbe proprio da lì."
         ]
       ],
       "apertura": "Verifica\nla tua età.",
@@ -171,9 +191,9 @@
       ],
       "domanda_post": "«Per sapere se sei maggiorenne gli serve anche sapere quando compi gli anni?»",
       "dialogo": {
-        "apertura": "Uno di voi si ricorda ancora la fatica che faceva per configurare il WAP sul telefonino. E, una volta comparso il disegnino, quanta fantasia ci voleva per capire che cosa rappresentassero quei quattro pixel.",
-        "risposta": "Allora facevamo una fatica del diavolo a connetterci. Oggi, e parlo anche per me, ne facciamo altrettanta a disconnetterci.",
-        "chiusura": "E mentre discutevamo di come verificare l’età di chi entra, Dubbio si è messo a guardare chi era già dentro.",
+        "apertura": "Siamo partiti dal tempo che ci voleva per vedere un disegnino sul telefonino. Siamo finiti a discutere di quanto sia difficile, oggi, convincere un ragazzo a metterlo via. Poi uno di voi mi ha ricordato che, dall’altra parte dello schermo, c’è chi ha tutto l’interesse a tenerlo lì.",
+        "risposta": "Fa comunque riflettere che, tra un quattordicenne e una multinazionale, il primo a cui chiediamo di darsi una regolata sia quasi sempre il quattordicenne.",
+        "chiusura": "A questo punto avrei voluto chiudere il discorso. Dubbio, purtroppo, aveva tenuto d’occhio l’orologio.",
         "gatto": "Elio, da quanto tempo stai guardando quel video?",
         "replica": "Dura quindici secondi.",
         "finale": "Te l’ho chiesto mezz’ora fa."
