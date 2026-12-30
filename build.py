@@ -48,7 +48,7 @@ def external(url,name):
     return f'<a class="line" rel="noopener noreferrer" target="_blank" href="{e(url)}">{name}</a>'
 def film(p,style='hot'):
     if not p.get('video'): return ''
-    return f'''<a class="btn {style}" data-film href="{e(p["video"])}?v=elio" data-txt="{e(p.get("trascrizione",""))}{'?v=elio' if p.get('trascrizione') else ''}" data-title="{title(p)}">{icon('play')}Guarda il corto <span>{e(p["durata"])}</span></a>'''
+    return f'''<a class="btn {style}" data-film href="{e(p["video"])}?v=jazz2" data-txt="{e(p.get("trascrizione",""))}{'?v=jazz2' if p.get('trascrizione') else ''}" data-title="{title(p)}">{icon('play')}Guarda il corto <span>{e(p["durata"])}</span></a>'''
 def title(p):
     return e(' '.join(p['apertura'].split()))
 
