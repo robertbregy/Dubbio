@@ -56,6 +56,8 @@ I caratteri Fraunces, DM Sans e Lora sono distribuiti con le rispettive licenze 
 
 ## Note di redazione
 
+A ogni aggiornamento del sito, aggiornare anche «Secondo Dubbio». Aggiungere un appunto o rielaborare quelli in programma in `taccuino.json`, poi rigenerare e verificare la pagina segreta. Dubbio sceglie i propri argomenti e pubblica a intervalli irregolari, indipendentemente dalle puntate di Elio. Le sue annotazioni a margine restano rarissime, imprevedibili e graffianti.
+
 Il taccuino del gatto si raggiunge dal nome del narratore sotto il ritratto di Elio. Rimane fuori dai menu, dal PDF e dalle anteprime social. La richiesta di esclusione dai motori di ricerca non rende privati i file.
 
 Aggiungere gli appunti in ordine cronologico in `taccuino.json`. Usare un orario ISO con l’offset svizzero della data scelta. I fogli iniziali sono leggibili anche senza script. Per le date successive al debutto il browser mostra le voci già scritte al caricamento e al ritorno sulla pagina, in base all’orologio del dispositivo. Le voci future sono visibili nel sorgente. Non inserire bozze riservate. Le notti più recenti sono in alto e le note della stessa data si leggono in ordine di scrittura.
