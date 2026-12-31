@@ -61,56 +61,7 @@ for (const trigger of document.querySelectorAll('[data-open]')) {
     if (target) target.open = true;
   };
 }
-const viewer = find('#viewer'), content = find('.content'), txt = find('.transcript');
-const closeViewer = () => viewer.close();
-find('.bar button').onclick = closeViewer;
-viewer.addEventListener('click', ev => { if(ev.target === viewer) closeViewer() });
-viewer.onclose = () => {
-  content.querySelector('video')?.pause();
-  content.replaceChildren();
-  viewer.querySelector(".feedback").textContent = "";
-  document.documentElement.classList.remove('gallery');
-};
-for (const item of document.querySelectorAll('[data-film],[data-image]')) {
-  item.onclick = ev => {
-    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || !viewer.showModal) return;
-    ev.preventDefault();
-    const isFilm = item.hasAttribute('data-film');
-    const elem = document.createElement(isFilm ? 'video' : 'img');
-    const title = item.dataset.title || item.dataset.info;
-    viewer.setAttribute('aria-label',title);
-    find('.bar b').textContent = title;
-    txt.hidden = !item.dataset.txt;
-    if (!txt.hidden) txt.href = item.dataset.txt;
-    if (isFilm) {
-      elem.controls = true;
-      elem.playsInline = true;
-      elem.setAttribute('aria-label',title);
-      elem.onerror = () => {
-        if (elem.parentNode !== content) return;
-        const link = document.createElement('a');
-        link.className = 'line fallback';
-        link.href = item.href;
-        link.textContent = 'Apri il video direttamente';
-        content.replaceChildren(link);
-      };
-    } else {
-      elem.alt = item.querySelector('img')?.alt || title;
-      elem.tabIndex = 0;
-      elem.setAttribute("role","button");
-      elem.setAttribute("aria-label","Attiva o disattiva lo zoom");
-      elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
-      elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
-    }
-    if (isFilm) window.setupFilm(elem,item.dataset.slug,item.dataset.next);
-    document.querySelector('.clipshare').hidden = !isFilm;
-    elem.src = item.href;
-    content.replaceChildren(elem);
-    document.documentElement.classList.add('gallery');
-    viewer.showModal();
-    if (isFilm) elem.play().catch(() => {});
-  };
-}
+const viewer = find('#viewer');
 const notice = find('#notice');
 let timeout;
 function notify(message) {
@@ -162,10 +113,12 @@ for (const btn of document.querySelectorAll('.share')) {
 // Un solo segnalibro per la raccolta, conservato nel browser.
 const key = 'Dubbio:elio:segnalibro';
 const resume = find('#resume');
+const firstVisit = find('#first-visit');
 const lines = Array.from(document.querySelectorAll('.chapter p'));
 function showBookmark() {
+  resume.hidden = true;
+  if (firstVisit) firstVisit.hidden = false;
   try {
-    resume.hidden = true;
     const saved = JSON.parse(localStorage.getItem(key));
     const link = Array.from(document.querySelectorAll('.episode [data-id]'))
       .find(a => a.dataset.id === saved?.id);
@@ -174,35 +127,66 @@ function showBookmark() {
     resume.href = link.href.split('#')[0]+'#riga-'+saved.line;
     resume.textContent = 'Riprendi la lettura · '+link.firstChild.textContent.trim();
     resume.hidden = false;
+    if (firstVisit) firstVisit.hidden = true;
   } catch {}
 }
-window.addEventListener('pageshow',showBookmark);
-let pending;
+let pending, scrollUntil = 0, reading = false;
+function interruptReading() {
+  clearTimeout(pending);
+  scrollUntil = 0;
+  reading = false;
+}
 function remember() {
+  if (!lines.length || document.hidden || viewer.open) return;
+  const first = lines[0].getBoundingClientRect();
+  const last = lines.at(-1).getBoundingClientRect();
   const y = 52;
-  if (lines.length && lines.at(-1).getBoundingClientRect().bottom <= innerHeight &&
-      lines[0].getBoundingClientRect().top < 0) {
-    try {
-      if (JSON.parse(localStorage.getItem(key))?.id === document.body.dataset.story) {
-        localStorage.removeItem(key);
-        resume.hidden = true;
-      }
-    } catch {}
-    return;
-  }
-  if (!lines.length || lines[0].getBoundingClientRect().top > y ||
-      lines.at(-1).getBoundingClientRect().bottom < y) return;
-  const line = lines.findLastIndex(p => p.getBoundingClientRect().top <= y)+1;
+  const id = document.body.dataset.story;
   try {
-    localStorage.setItem(key, JSON.stringify({id:document.body.dataset.story,line}));
+    // La fine richiede due soste: una nel racconto e una con l'ultima riga in vista.
+    if (last.bottom <= innerHeight) {
+      const finished = reading && last.top >= 0 && first.top < 0;
+      reading = false;
+      if (finished && JSON.parse(localStorage.getItem(key))?.id === id) {
+        localStorage.removeItem(key);
+        showBookmark();
+      }
+      return;
+    }
+    reading = first.top <= innerHeight / 2;
+    if (first.top > y) return;
+    const line = lines.findLastIndex(p => p.getBoundingClientRect().top <= y)+1;
+    if (!line || line === lines.length) return;
+    localStorage.setItem(key, JSON.stringify({id,line}));
     showBookmark();
   } catch {}
 }
+// Solo lo scorrimento volontario può spostare il segnalibro, inclusa l'inerzia del touch.
+function manualScroll() { scrollUntil = Date.now() + 500; }
+window.addEventListener('wheel', manualScroll, {passive:true});
+window.addEventListener('touchmove', manualScroll, {passive:true});
+window.addEventListener('pointerdown', ev => {
+  if (ev.clientX >= document.documentElement.clientWidth) manualScroll();
+}, {passive:true});
+window.addEventListener('keydown', ev => {
+  if (['Home','End'].includes(ev.key) || ev.metaKey || ev.ctrlKey) interruptReading();
+  else if (['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(ev.key)) manualScroll();
+});
 window.addEventListener('scroll',()=>{
   clearTimeout(pending);
-  pending = setTimeout(remember,350);
+  if (document.hidden || viewer.open || Date.now() > scrollUntil) return;
+  manualScroll();
+  pending = setTimeout(remember, 1400);
 },{passive:true});
-window.addEventListener('pagehide',remember);
+document.addEventListener('click', ev => {
+  if (ev.target.closest('a[href]')) interruptReading();
+}, true);
+for (const event of ['pagehide','hashchange','popstate']) window.addEventListener(event, interruptReading);
+document.addEventListener('visibilitychange', () => { if (document.hidden) interruptReading(); });
+window.addEventListener('pageshow', () => { interruptReading(); showBookmark(); });
+window.addEventListener('storage', ev => {
+  if (ev.key === key || ev.key === null) { interruptReading(); showBookmark(); }
+});
 
 // Sul touch la penna riparte quando il logo torna in vista.
 for (const logo of document.querySelectorAll('.logo')) {
