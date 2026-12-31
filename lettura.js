@@ -80,7 +80,7 @@ for (const btn of document.querySelectorAll('.share')) {
     const text = quote.textContent + ' — Dubbio, di Robert Bregy';
     const data = {title:document.title, text};
     if (network && target) {
-      // Una volta uscito il prossimo capitolo, la pagina iniziale cambierà.
+      // Una volta uscita la prossima puntata, la pagina iniziale cambierà.
       data.url = new URL(document.body.dataset.story+'.html#'+target.id, location.href).href;
     }
     if (navigator.share) {
@@ -114,7 +114,7 @@ for (const btn of document.querySelectorAll('.share')) {
 const key = 'Dubbio:elio:segnalibro';
 const resume = find('#resume');
 const firstVisit = find('#first-visit');
-const lines = Array.from(document.querySelectorAll('.chapter p'));
+const lines = Array.from(document.querySelectorAll('.prose p'));
 function showBookmark() {
   resume.hidden = true;
   if (firstVisit) firstVisit.hidden = false;
