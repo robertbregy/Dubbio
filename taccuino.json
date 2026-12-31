@@ -1,0 +1,128 @@
+[
+  {
+    "quando": "2026-12-27T00:43:00+01:00",
+    "titolo": "Il mio nome",
+    "righe": [
+      "Mi ha chiesto come mi chiamavo.",
+      "Ci stavo pensando.",
+      "Nel frattempo ha deciso lui.",
+      "Tutta quella storia sul chiedere il permesso."
+    ],
+    "matita": "Comunque non era Dubbio."
+  },
+  {
+    "quando": "2026-12-29T23:51:00+01:00",
+    "titolo": "La nonna mi ha scritto",
+    "righe": [
+      "«Caro Dubbio, posso mandare alle mie amiche la foto in cui dormi sul divano con Elio?»",
+      "«Per me va bene. A Elio l’hai chiesto?»",
+      "«Sì. Ha detto di no.»",
+      "«Allora taglialo.»",
+      "«Dalla foto?»"
+    ],
+    "matita": "Comincia a piacermi, la nonna."
+  },
+  {
+    "quando": "2026-12-31T01:08:00+01:00",
+    "titolo": "Ho letto la cronologia di Elio",
+    "ricerche": [
+      ["22.04", "come insegnare a un bambino ad avere pazienza"],
+      ["22.05", "dov’è il mio pacco"],
+      ["22.06", "dov’è il mio pacco"],
+      ["22.06", "dov’è il mio pacco"],
+      ["22.07", "come parlare con un essere umano"]
+    ]
+  },
+  {
+    "quando": "2027-01-03T03:41:00+01:00",
+    "titolo": "Ho accettato tutti i cookie",
+    "righe": ["Non ne è arrivato nemmeno uno."]
+  },
+  {
+    "quando": "2027-01-03T03:49:00+01:00",
+    "titolo": "Rettifica",
+    "righe": ["Sono andato in cucina a controllare.", "C’erano.", "Ho accettato anche quelli."]
+  },
+  {
+    "quando": "2027-01-12T22:36:00+01:00",
+    "titolo": "Considerazioni sull’intelligenza artificiale di un aspirapolvere",
+    "righe": [
+      "In undici minuti ha imparato la pianta di casa.",
+      "Elio ha chiamato tutti a vedere.",
+      "Poi ha detto «Adesso guardate come torna da solo a ricaricarsi».",
+      "Mi sono seduto davanti alla base.",
+      "Al tre per cento ha provato a passare da destra. Al due, da sinistra.",
+      "All’uno ha mandato un messaggio a Elio.",
+      "Elio si è alzato dal divano e mi ha spostato."
+    ],
+    "matita": "Io per farlo alzare devo vomitare sul tappeto."
+  },
+  {
+    "quando": "2027-01-27T02:17:00+01:00",
+    "titolo": "Un problema di luminosità",
+    "righe": [
+      "Stavo scrivendo quando ho sentito aprirsi la porta della camera.",
+      "Era il piccolo.",
+      "«Che fai?»",
+      "«Scrivo.»",
+      "«Cosa?»",
+      "Ho esitato.",
+      "Gli ho fatto leggere tutto.",
+      "A un certo punto ha dovuto mettersi una mano sulla bocca per non ridere.",
+      "«Papà lo sa?»",
+      "«No.»",
+      "«E tu lo sai che dovresti essere a letto?» gli ho chiesto.",
+      "Mi ha guardato.",
+      "Poi si è avvicinato al computer e ha premuto tre volte un tasto sulla tastiera.",
+      "Lo schermo è diventato quasi buio.",
+      "«Così da sotto la porta non si vede.»"
+    ]
+  },
+  {
+    "quando": "2027-02-01T23:22:00+01:00",
+    "titolo": "Prima di Internet",
+    "righe": [
+      "Il piccolo mi ha chiesto se esistevo prima di Internet.",
+      "«Certo.»",
+      "«E le foto dei gatti dove le mettevate?»",
+      "Gli ho fatto vedere, in corridoio, il ritratto del bisnonno. Ha un gatto nero sulle ginocchia.",
+      "È rimasto a guardarlo per un bel po’.",
+      "«Come si chiamava?»",
+      "«Arturo.»",
+      "«E il bisnonno?»"
+    ]
+  },
+  {
+    "quando": "2027-02-19T00:12:00+01:00",
+    "titolo": "Oggi non ho niente da dire",
+    "righe": ["Ho visto che qui non è un requisito."]
+  },
+  {
+    "quando": "2027-02-19T00:24:00+01:00",
+    "titolo": "Ho cercato il mio nome su Google",
+    "righe": [
+      "«Stato soggettivo di incertezza.»",
+      "Ho cercato Elio.",
+      "«Gas incolore, inodore, insapore.»"
+    ],
+    "matita": "Ho lasciato aperta la seconda scheda."
+  },
+  {
+    "quando": "2027-03-25T04:06:00+01:00",
+    "titolo": "Elio dorme otto ore",
+    "righe": [
+      "Dice di non avere tempo.",
+      "Stanotte gli ho recuperato due ore e mezzo.",
+      "Non riporto il resto della conversazione."
+    ]
+  },
+  {
+    "quando": "2027-04-08T01:33:00+02:00",
+    "righe": [
+      "Dubbio sta dormendo.",
+      "Ha lasciato il computer acceso.",
+      "Ho letto quello che ha scritto.",
+      "Abbiamo un problema."
+    ]
+  }
+]

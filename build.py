@@ -5,6 +5,7 @@ import json, re, sys, subprocess, math
 from functools import lru_cache
 from hashlib import sha256
 from serie import indice, puntata
+import notturno
 
 root = Path(__file__).resolve().parent
 dist = root/'dist'
@@ -12,6 +13,7 @@ site = 'https://robertbregy.github.io/Dubbio/'
 data = json.loads((root/'puntate.json').read_text(encoding='utf8'))
 eps = data['puntate']
 gruppi = indice(data)
+graffi = notturno.margini(eps)
 assert len(set(p['id'] for p in eps)) == len(eps)
 for p in eps:
     assert re.fullmatch(r'[a-z0-9-]+',p['id']) and p['id'] != "index" and p['link'].startswith('https://')
@@ -194,7 +196,8 @@ def build(p, mode="", quote=None):
     start=f'<span>È la prima volta che incontri Dubbio? </span><a class="line" href="{eps[0]["id"]}.html#testo">Comincia dall’inizio →</a>' if pos else ''
     page=2*(eps.index(p)+1)
     pub=e(p['data'])
-    prose=''.join(f'<p id="riga-{n}">{e(t)}</p>' for n,t in enumerate(p.get('racconto',[]),1))
+    prose=''.join(f'<p id="riga-{n}">{graffi.get((p["id"], t), e(t))}</p>'
+                  for n,t in enumerate(p.get('racconto',[]),1))
     if prose:
         prose=f'<div class="copy prose">{prose}</div>'
         selection=f'<div class="choice"><a href="#originale" class="line" data-open="originale">Dopo la storia</a><a href="#striscia" class="line">La striscia</a></div>'
@@ -264,7 +267,7 @@ def build(p, mode="", quote=None):
 <h2 id="personaggi">I personaggi<span class="red">.</span></h2>
 <div class="portraits">
 <article id="elio"><div class="portrait"><img src="{webp("media/risposta-aperta.jpg")}" alt="" loading="lazy"></div>
-<div><h3>Elio</h3><p class="speaker">Secondo Dubbio</p></div>
+<div><h3>Elio</h3><p class="speaker"><a href="secondo-dubbio.html" rel="nofollow">Secondo Dubbio</a></p></div>
 <p>«È il papà che abita a casa mia. A tavola dice sempre a suo figlio di mettere via il telefono. Ieri il bambino gli ha chiesto che ore fossero. Elio ha preso il telefono. Sono passati venti minuti e ancora non sappiamo che ore sono.»</p></article>
 <article id="dubbio"><div class="portrait"><img src="{webp('media/quiz.jpg',320)}" alt="" loading="lazy"></div>
 <div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>
@@ -385,4 +388,5 @@ for p in eps:
     for row in p.get('dubbi',[]):
         (dist/f'dubbio-{row[0]}.html').write_text(build(p,'quote',row),encoding='utf8')
 (dist/'index.html').write_text(build(eps[-1],'home'),encoding='utf8')
+notturno.genera(dist, resource)
 (dist/'.nojekyll').touch()

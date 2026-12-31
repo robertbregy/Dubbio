@@ -53,3 +53,13 @@ git push origin "$pub:refs/heads/gh-pages"
 Il nuovo commit conserva la cronologia del ramo di pubblicazione. Se Git rifiuta l’aggiornamento, verificare le modifiche al ramo prima di riprovare.
 
 I caratteri Fraunces, DM Sans e Lora sono distribuiti con le rispettive licenze OFL in `dist/font/`. Non servono servizi esterni per mostrare caratteri, immagini o video.
+
+## Note di redazione
+
+Il taccuino del gatto si raggiunge dal nome del narratore sotto il ritratto di Elio. Rimane fuori dai menu, dal PDF e dalle anteprime social. La richiesta di esclusione dai motori di ricerca non rende privati i file.
+
+Aggiungere gli appunti in ordine cronologico in `taccuino.json`. Usare un orario ISO con l’offset svizzero della data scelta. I fogli iniziali sono leggibili anche senza script. Per le date successive al debutto il browser mostra le voci già scritte al caricamento e al ritorno sulla pagina, in base all’orologio del dispositivo. Le voci future sono visibili nel sorgente. Non inserire bozze riservate. Le notti più recenti sono in alto e le note della stessa data si leggono in ordine di scrittura.
+
+`margini.json` associa una postilla a una frase di Elio e al tratto esatto da segnare. Scegliere `linea`, `cerchio` o `taglio`. Se la frase cambia o ricorre due volte, la compilazione lo segnala. Al primo accesso la matita resta ferma. A ogni ritorno idoneo ha una possibilità su cento di intervenire, in alternativa ai gesti del gatto. Il lettore deve fermarsi sulla frase scelta. Dopo un segno passano da 21 a 45 giorni prima che la matita possa riapparire sullo stesso browser. Nessun tracciamento esterno. I test locali si eseguono con `node tests/QA_rarita.cjs` e `node tests/QA_notte.cjs`.
+
+Per il tratto a mano si usa un sottoinsieme latino di Caveat Bold, distribuito con la licenza OFL in `dist/font/caveat/`.

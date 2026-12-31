@@ -1,0 +1,36 @@
+{
+  "natale": [
+    {
+      "frase": "Ho scelto la prima.",
+      "tratto": "la prima",
+      "segno": "cerchio",
+      "nota": "Sedici no. Vince l’astensione."
+    },
+    {
+      "frase": "«Solo alla nonna.»",
+      "tratto": "Solo",
+      "segno": "taglio",
+      "nota": "Intanto."
+    },
+    {
+      "frase": "Ha alzato la zampa. Ho premuto Invio.",
+      "tratto": "Ha alzato la zampa",
+      "segno": "linea",
+      "nota": "Mi grattavo."
+    }
+  ],
+  "verifica-eta": [
+    {
+      "frase": "«Il sito dice che…»",
+      "tratto": "Il sito",
+      "segno": "cerchio",
+      "nota": "Il capofamiglia?"
+    },
+    {
+      "frase": "Stavolta lo sapevo. Sul foglio attaccato al frigorifero, in stampatello, con la mia firma e la sua.",
+      "tratto": "e la sua",
+      "segno": "linea",
+      "nota": "Per firmare aveva l’età."
+    }
+  ]
+}
