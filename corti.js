@@ -125,6 +125,8 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const lastSeen = 'dubbio:ultima-visita';
   const quietUntil = 'dubbio:riposo';
+  const penUntil = 'dubbio:matita';
+  const pendingPen = 'dubbio:matita-in-attesa';
   const halfHour = 30 * 60 * 1000;
   const day = 24 * 60 * 60 * 1000;
   const between = (min, max) => min + Math.random() * (max - min);
@@ -140,17 +142,91 @@
     try {
       previous = Number(localStorage.getItem(lastSeen));
       localStorage.setItem(lastSeen, String(now));
-      if (now - previous < halfHour) return;
+      if (now - previous < halfHour) {
+        // «Leggi la puntata» può portare dalla home a un'altra pagina.
+        // Si conserva l'estrazione iniziale, senza provare di nuovo.
+        if (available() && !reading && now >= Number(localStorage.getItem(quietUntil))) {
+          const ticket = JSON.parse(sessionStorage.getItem(pendingPen));
+          if (ticket && now < ticket.expires && ticket.story === document.body.dataset.story) {
+            preparePen(ticket);
+          }
+        }
+        return;
+      }
       cancel();
       if (now < Number(localStorage.getItem(quietUntil))) return;
     } catch { return; }
+    try { sessionStorage.removeItem(pendingPen); } catch {}
     if (!available()) return;
     const chance = Math.random();
     if (chance < .02) {
       if (previous) prepare(logo, false);
     } else if (chance < .04) {
       prepare(cat, true);
+    } else if (previous && chance < .05) {
+      preparePen();
     }
+  }
+
+  // Un tratto di matita solo se il lettore si è fermato sulla frase giusta.
+  function preparePen(ticket) {
+    const choices = document.querySelectorAll('.prose [data-graffio]');
+    if (!choices.length || typeof IntersectionObserver === 'undefined') return;
+    const free = () => {
+      try {
+        const now = Date.now();
+        return now >= Number(localStorage.getItem(penUntil)) &&
+               now >= Number(localStorage.getItem(quietUntil));
+      } catch { return false; }
+    };
+    if (!free()) return;
+    if (!ticket) {
+      ticket = {story:document.body.dataset.story, index:Math.floor(Math.random() * choices.length),
+                expires:Date.now() + halfHour};
+      try { sessionStorage.setItem(pendingPen, JSON.stringify(ticket)); } catch {}
+    }
+    const phrase = choices[ticket.index];
+    if (!phrase) return;
+    cancel();
+    let pause, visible = false;
+    const wait = () => {
+      clearTimeout(pause);
+      if (visible && available()) pause = setTimeout(write, between(1400, 3400));
+    };
+    const stop = () => {
+      clearTimeout(pause);
+      document.removeEventListener('scroll', wait);
+      observer.disconnect();
+      cancel = () => {};
+    };
+    const write = () => {
+      if (cancel !== stop) return;
+      const box = phrase.getBoundingClientRect();
+      if (!available() || !free() || Date.now() >= ticket.expires ||
+          box.top < 0 || box.bottom > innerHeight - 32) return stop();
+      try {
+        const now = Date.now();
+        localStorage.setItem(penUntil, String(now + between(21, 45) * day));
+        localStorage.setItem(quietUntil, String(now + between(3, 7) * day));
+      } catch { return stop(); }
+      try { sessionStorage.removeItem(pendingPen); } catch {}
+      const note = phrase.parentElement.querySelector('.postilla');
+      note.textContent = phrase.dataset.graffio;
+      phrase.classList.add('annotato');
+      window.addEventListener('pagehide', () => {
+        phrase.classList.remove('annotato');
+        note.textContent = '';
+      }, {once:true});
+      stop();
+    };
+    const observer = new IntersectionObserver(entries => {
+      if (cancel !== stop) return;
+      visible = entries.some(entry => entry.intersectionRatio >= .85);
+      wait();
+    }, {threshold:.85});
+    cancel = stop;
+    document.addEventListener('scroll', wait, {passive:true});
+    observer.observe(phrase);
   }
 
   function prepare(face, yawn) {
