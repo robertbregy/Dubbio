@@ -139,6 +139,7 @@
   const penUntil = 'dubbio:matita';
   const pendingPen = 'dubbio:matita-in-attesa';
   const pendingYawn = 'dubbio:sbadiglio-in-attesa';
+  const pawTicket = 'dubbio:impronta';
   const halfHour = 30 * 60 * 1000;
   const day = 24 * 60 * 60 * 1000;
   const between = (min, max) => min + Math.random() * (max - min);
@@ -150,6 +151,7 @@
     try {
       sessionStorage.removeItem(pendingPen);
       sessionStorage.removeItem(pendingYawn);
+      sessionStorage.removeItem(pawTicket);
     } catch {}
   }
 
@@ -164,7 +166,15 @@
       if (now - previous < halfHour) {
         // «Leggi la puntata» può portare dalla home a un'altra pagina.
         // Si conserva l'estrazione iniziale, senza provare di nuovo.
-        if (available() && !reading && now >= Number(localStorage.getItem(quietUntil))) {
+        if (available() && !reading) {
+          const quiet = Number(localStorage.getItem(quietUntil));
+          if (now < quiet) {
+            // L'impronta è già stata lasciata. Vale solo in questa scheda e per questa visita.
+            const paw = JSON.parse(sessionStorage.getItem(pawTicket));
+            if (paw && paw.until === quiet && Number.isFinite(paw.expires) &&
+                now < paw.expires && paw.expires <= now + halfHour) leavePrint(paw);
+            return;
+          }
           const ticket = JSON.parse(sessionStorage.getItem(pendingPen));
           if (ticket && now < ticket.expires && ticket.story === document.body.dataset.story) {
             preparePen(ticket);
@@ -185,13 +195,39 @@
     forgetTickets();
     if (!available()) return;
     const chance = Math.random();
-    if (chance < .02) {
+    if (chance < .04) {
       if (previous) prepare(logo, false);
-    } else if (chance < .04) {
+    } else if (chance < .08) {
       prepare(cat, true);
-    } else if (previous && chance < .05) {
+    } else if (previous && chance < .10) {
       preparePen();
+    } else if (previous && chance < .11) {
+      leavePrint();
     }
+  }
+
+  function leavePrint(ticket) {
+    const link = document.querySelector('#elio .speaker a');
+    if (!link) return;
+    const now = Date.now();
+    if (!ticket) {
+      try {
+        if (now < Number(localStorage.getItem(quietUntil))) return;
+        ticket = {expires:now + halfHour, until:now + between(3, 7) * day};
+        sessionStorage.setItem(pawTicket, JSON.stringify(ticket));
+        localStorage.setItem(quietUntil, String(ticket.until));
+      } catch { return; }
+    }
+    if (ticket.expires <= now) return;
+    cancel();
+    link.classList.add('impronta');
+    const stop = () => {
+      clearTimeout(timer);
+      link.classList.remove('impronta');
+      cancel = () => {};
+    };
+    const timer = setTimeout(stop, ticket.expires - now);
+    cancel = stop;
   }
 
   // Un tratto di matita solo se il lettore si è fermato sulla frase giusta.

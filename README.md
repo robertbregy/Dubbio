@@ -75,7 +75,11 @@ Il taccuino del gatto si raggiunge dal nome del narratore sotto il ritratto di E
 
 Aggiungere gli appunti in ordine cronologico in `taccuino.json`. Usare un orario ISO con l’offset svizzero della data scelta. I fogli iniziali sono leggibili anche senza script. Per le date successive al debutto il browser mostra le voci già scritte al caricamento, durante la lettura e al ritorno sulla pagina, in base all’orologio del dispositivo. Le voci future sono visibili nel sorgente. Non inserire bozze riservate. Le notti più recenti sono in alto e le note della stessa data si leggono in ordine di scrittura.
 
-`margini.json` associa una postilla a una frase di Elio e al tratto esatto da segnare. Scegliere `linea`, `cerchio` o `taglio`. Se la frase cambia o ricorre due volte, la compilazione lo segnala. Al primo accesso la matita resta ferma. A ogni ritorno idoneo ha una possibilità su cento di intervenire, in alternativa ai gesti del gatto. Il lettore deve fermarsi sulla frase scelta. Dopo un segno passano da 21 a 45 giorni prima che la matita possa riapparire sullo stesso browser. Nessun tracciamento esterno. I test locali si eseguono con `node tests/QA_rarita.cjs` e `node tests/QA_notte.cjs`.
+A ogni ritorno idoneo si fa una sola estrazione. L’occhiolino e lo sbadiglio hanno il 4% ciascuno, la matita il 2%, l’impronta l’1%. Nell’89% dei casi Dubbio si fa gli affari suoi. Le percentuali indicano la possibilità di un gesto, che può passare inosservato o richiedere tempo di lettura. Al primo accesso è possibile soltanto lo sbadiglio.
+
+Per un nuovo sorteggio occorrono almeno 30 minuti di assenza e deve essere finito il riposo di 3–7 giorni che segue un gesto. L’impronta, quando c’è, accompagna «Secondo Dubbio» per 30 minuti nella stessa scheda, anche cambiando puntata. Il collegamento funziona sempre, anche senza JavaScript.
+
+`margini.json` associa una postilla a una frase di Elio e al tratto esatto da segnare. Scegliere `linea`, `cerchio` o `taglio`. Se la frase cambia o ricorre due volte, la compilazione lo segnala. Il lettore deve fermarsi sulla frase scelta. Dopo un segno passano da 21 a 45 giorni prima che la matita possa riapparire sullo stesso browser. Nessun tracciamento esterno. I test locali si eseguono con `node tests/QA_rarita.cjs` e `node tests/QA_notte.cjs`.
 
 Per il tratto a mano si usano due pesi di Caveat, distribuiti con la licenza OFL in `dist/font/caveat/`.
 

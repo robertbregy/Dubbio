@@ -6,10 +6,10 @@ const src = readFileSync(require('node:path').join(__dirname, '../dist/corti.js'
 const run = new Function('window','document','localStorage','Date','Math','Image','IntersectionObserver',
   'matchMedia','innerHeight','innerWidth','setInterval','clearInterval','setTimeout','clearTimeout','sessionStorage',src);
 const LAST='dubbio:ultima-visita', QUIET='dubbio:riposo', PEN='dubbio:matita';
-const D=86_400_000,H=D/24,NOW=Date.UTC(2026,11,31,8), WIN=.045,TICKET='dubbio:matita-in-attesa';
+const D=86_400_000,H=D/24,NOW=Date.UTC(2026,11,31,8), WIN=.09,PAW=.105,TICKET='dubbio:matita-in-attesa';
 function known(){return new Map([[LAST,String(NOW-D)]])}
 function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=false,blocked=false,
-                standalone=false,count=3,width=390,session=new Map(),story='natale',sessionOff=false}={}){
+                standalone=false,count=3,width=390,session=new Map(),story='natale',sessionOff=false,link=true}={}){
   const doc=new EventTarget(),win=new EventTarget(),motion=new EventTarget();motion.matches=reduce;
   const poses=[], marks=[], obs=new Set(),jobs=new Set(),randoms=[];
   const node=(top,id)=> {
@@ -24,7 +24,9 @@ function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=fals
   };
   const targets=Array.from({length:count},(_,i)=>node(1200,'riga-'+i));
   const cat=node(1300,'cat'),logo=node(8,'logo'),viewer=Object.assign(new EventTarget(),{open:false});
-  const els={'#viewer':viewer,'.farewell img':standalone?null:cat,'header .logo img':logo};
+  const door=Object.assign(node(5000,'secondo'),{href:'secondo-dubbio.html',textContent:'Secondo Dubbio'});
+  const els={'#viewer':viewer,'.farewell img':standalone?null:cat,'header .logo img':logo,
+    '#elio .speaker a':link&&!standalone?door:null};
   doc.body={dataset:{story}};doc.documentElement={clientWidth:width};doc.hidden=hidden;
   doc.querySelector=sel=>els[sel]??null;
   doc.querySelectorAll=sel=>sel==='.prose [data-graffio]'?targets:[];
@@ -70,7 +72,8 @@ function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=fals
     removeItem(k){if(sessionOff)throw Error('disabled');session.delete(k)}
   };
   run(win,doc,storage,{now:()=>now},math,Image,IO,()=>motion,844,width,(f,t)=>timer(f,t,true),clear,timer,clear,sessionStorage);
-  return {obs,jobs,data,poses,marks,randoms,viewer,targets,see,tick,session,cat,get now(){return now},
+  return {obs,jobs,data,poses,marks,randoms,viewer,targets,see,tick,session,cat,door,get now(){return now},
+    get paw(){return door.classList.contains('impronta')},
     scroll(){doc.dispatchEvent(new Event('scroll'))},
     seeCat(){
       cat.top=700;
@@ -83,7 +86,7 @@ function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=fals
   };
 }
 function none(v,label){
-  assert.equal(v.marks.length,0,label);assert.equal(v.poses.length,0,label);
+  assert.equal(v.marks.length,0,label);assert.equal(v.poses.length,0,label);assert(!v.paw,label);
 }
 function show(v){
   v.see(1);none(v,'no instant marks');v.tick(20_000);return v;
@@ -192,7 +195,7 @@ console.log('OK: home → story, no re-roll, correct text, rapid scroll, expirat
 }
 {
   const yawn='dubbio:sbadiglio-in-attesa';
-  const v=visit({chance:.03,rest:.5});
+  const v=visit({chance:.06,rest:.5});
   v.tick(62000);v.close();
   const {session,data}=v;
   assert.deepEqual(JSON.parse(session.get(yawn)),{target:180,seconds:62,expires:NOW+H/2});
@@ -205,18 +208,72 @@ console.log('OK: home → story, no re-roll, correct text, rapid scroll, expirat
   assert.equal(tail.cat.src,'sbadiglio.svg');assert(!session.has(yawn));
   tail.tick(2500);assert.equal(tail.cat.src,'gatto.svg');
   none(visit({session,data,now:tail.now+500}));
-  const off=visit({chance:.03,sessionOff:true});off.close();
-  const late=visit({chance:.03});late.tick(65000);late.close();
+  const off=visit({chance:.06,sessionOff:true});off.close();
+  const late=visit({chance:.06});late.tick(65000);late.close();
   none(visit({session:late.session,data:late.data,now:NOW+H/2+500}),'expired yawn');
 }
 console.log('OK: clipped note, dialog close, reading clock and single yawn across page changes');
+function doorUnchanged(v) {
+  assert.equal(v.door.href,'secondo-dubbio.html');
+  assert.equal(v.door.textContent,'Secondo Dubbio');
+  assert.equal(v.door.hidden,false);
+}
+for(const chance of [0,WIN,PAW])none(show(visit({data:new Map(),chance})),'return-only gesture');
+assert.deepEqual(visit({data:new Map(),chance:.06}).poses,['sbadiglio.svg'],'first-visit yawn still possible');
+for(const opts of [{data:new Map()},{hidden:true},{blocked:true},{reduce:true},{standalone:true},{link:false},
+                   {data:new Map([[LAST,NOW-1]])},{data:new Map([[LAST,NOW-D],[QUIET,NOW+D]])}]){
+  const before=opts.data?.get(QUIET);
+  const v=visit({chance:PAW,...opts});
+  none(v,'ineligible paw');doorUnchanged(v);
+  assert(!v.data.has(PEN));
+  assert.equal(v.data.get(QUIET),before,'ineligible paw must not change rest period');
+}
+{
+  const v=visit({chance:PAW,count:0,hidden:true});
+  assert(!v.paw);v.hide(false);assert(v.paw,'appears even on stories without pen targets');
+  const {data,session}=v, quiet=Number(data.get(QUIET));
+  assert(quiet>=NOW+3*D&&quiet<=NOW+7*D);assert(!data.has(PEN));
+  assert(v.session.size>0);doorUnchanged(v);
+  v.tick(1500);v.close();
+  const follow=(now,opts={})=>visit({chance:WIN,data,session,now,story:'verifica-eta',...opts});
+  for(const t of [2000,45000,H/2-1]){
+    const reader=follow(NOW+t);
+    assert(reader.paw,'same visit, same hint');assert.equal(reader.randoms.length,0);
+    assert.equal(Number(data.get(QUIET)),quiet,'rest period must not be extended');
+    doorUnchanged(reader);reader.close();
+  }
+  const expired=follow(NOW+H/2);
+  none(expired,'hint expires without a new draw');assert.equal(expired.randoms.length,0);
+  none(follow(NOW+H),'no second gesture in the rest period');
+  none(follow(quiet-1,{chance:PAW}),'shared cooldown');
+  assert(follow(quiet+H,{chance:PAW}).paw);
+}
+{
+  const v=visit({chance:PAW});
+  assert(v.paw);v.close();v.restore();assert(v.paw,'restored hint');
+  v.tick(H/2);assert(!v.paw,'no permanent hint in an open tab');doorUnchanged(v);
+  const off=visit({chance:PAW,sessionOff:true});doorUnchanged(off);
+  off.tick(H/2);none(off,'no permanent hint if the session store is blocked');
+  const original=visit({chance:PAW});
+  const {data,session}=original;original.close();
+  none(visit({data,chance:PAW,now:NOW+1000}),'independent tab');
+  for(const key of session.keys())session.set(key,'invalid');
+  none(visit({data,session,chance:PAW,now:NOW+3000}),'broken session');
+}
+console.log('OK: secret link unchanged, paw survives navigation without reroll, expires and respects cooldowns');
+function eventAt(chance) {
+  const v=visit({chance});
+  v.see(); v.tick(20000);
+  doorUnchanged(v);
+  assert(v.marks.length+v.poses.length+Number(v.paw)<=1);
+  return v.poses[0]||(v.marks.length?'pen':v.paw?'paw':'none');
+}
+for(const [chance,tag] of [[0,'occhiolino.svg'],[.04,'sbadiglio.svg'],[.08,'pen'],[.10,'paw'],[.11,'none']])
+  assert.equal(eventAt(chance),tag);
 const n={};
 for(let i=0;i<10000;i++){
-  const v=visit({chance:(i+.5)/10000});
-  if(!v.poses.length) show(v);
-  assert(v.marks.length+v.poses.length<=1);
-  const tag=v.poses[0]||(v.marks.length?'pen':'none');
+  const tag=eventAt((i+.5)/10000);
   n[tag]=(n[tag]||0)+1;
 }
-assert.deepEqual(n,{'occhiolino.svg':200,'sbadiglio.svg':200,pen:100,none:9500});
+assert.deepEqual(n,{'occhiolino.svg':400,'sbadiglio.svg':400,pen:200,paw:100,none:8900});
 console.log('OK: 10,000 uniformly spaced inputs on eligible return with all target lines visible',n);
