@@ -94,7 +94,20 @@
         "replica": "Prima dovrebbe chiedermelo!",
         "finale": "Appunto."
       },
-      "citazione": "«E la nonna a chi la manda?»"
+      "citazione": "«E la nonna a chi la manda?»",
+      "dubbi": [
+        [
+          "la-nonna",
+          "E la nonna a chi la manda?",
+          27
+        ],
+        [
+          "il-permesso",
+          "A me l’hai chiesto?",
+          57
+        ]
+      ],
+      "congedo": "«Prima di andare… quale delle diciassette foto hai scelto?»"
     },
     {
       "id": "verifica-eta",
@@ -200,7 +213,16 @@
         "gatto": "Elio, da quanto tempo stai guardando quel video?",
         "replica": "Dura quindici secondi.",
         "finale": "Te l’ho chiesto mezz’ora fa."
-      }
+      },
+      "dubbi": [
+        [
+          "minorenne",
+          "Scusa, Elio… non era tuo figlio il minorenne?",
+          10
+        ]
+      ],
+      "congedo": "«Hai letto fino in fondo. Adesso puoi chiedermi perché.»",
+      "anticipazione": "Sul computer del nonno, per dimostrare di essere grandi bisognava superare un quiz. Elio si ricorda ancora il nome del gioco."
     }
   ]
 }

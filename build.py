@@ -62,16 +62,23 @@ def resource(file):
 def film(p,style='hot'):
     if not p.get('video'): return ''
     txt=resource(p['trascrizione']) if p.get('trascrizione') else ''
-    return f'<a class="btn {style}" data-film href="{resource(p["video"])}" data-txt="{txt}" data-title="{title(p)}" aria-label="Guarda il corto · {title(p)} · {e(p["durata"])}">{icon("play")}Guarda il corto <span>{e(p["durata"])}</span></a>'
+    return f'<a class="btn {style}" data-film data-next="{successor(p)}" data-slug="{p["id"]}" href="{resource(p["video"])}" data-txt="{txt}" data-title="{title(p)}" aria-label="Guarda il corto · {title(p)} · {e(p["durata"])}">{icon("play")}Guarda il corto <span>{e(p["durata"])}</span></a>'
 def title(p):
     return e(' '.join(p['apertura'].split()))
 
-def social(p):
+def social(p, page=None, caption=None, detail=None, poster=None):
     url = f'{site}{p["id"]}.html'
     image = f'{site}media/anteprima-{p["id"]}.jpg'
     heading = title(p) + ' · Le avventure di Dubbio'
     description = e(p['domanda']) + ' ' + e(data['sottotitolo'])
     alt = title(p) + ' ' + e(p['alt'])
+    if page:
+        url=site+page
+        heading=e(caption)+' · Le avventure di Dubbio'
+        description=e(detail)
+        if poster:
+            image=site+poster
+            alt=e(caption)
     return f'''<link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="it_IT">
@@ -91,7 +98,7 @@ def social(p):
 <meta name="twitter:image:alt" content="{alt}">'''
 
 def thumb(p):
-    return f'<img width="1402" height="1122" loading="lazy" src="{e(p["illustrazione"])}" alt="">'
+    return f'<img width="1402" height="1122" loading="lazy" src="{small(p)}" alt="">'
 
 def card(p,current):
     url='' if current else p['id']+'.html'
@@ -102,7 +109,7 @@ def card(p,current):
     active=' aria-current="page"' if current else ''
     return f'''<li class="episode">{thumb(p)}
     <div><span>{label(p)} · {e(p['data'])}{mark}</span>
-    <h3><a href="{url}#testo" data-id="{p['id']}"{active}>{title(p)} <span aria-hidden="true">{"↑" if current else "→"}</span></a></h3>
+    <h3><a href="{url}#testo" data-length="{len(p.get('racconto',[]))}" data-id="{p['id']}"{active}>{title(p)} <span aria-hidden="true">{"↑" if current else "→"}</span></a></h3>
     {exchanges}{external(p['link'],'Post su LinkedIn ↗')}</div>
     {film(p,'outline')}</li>'''
 
@@ -131,7 +138,7 @@ def conversation(p):
     <b>Elio</b><p>«{e(notes['replica'])}»</p>
     <b>Dubbio</b><p>«{e(notes['finale'])}»</p></div></div></div>'''
 
-def build(p):
+def build(p, mode="", quote=None):
     logo='<a class="logo" href="index.html" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le<span class="ink" aria-hidden="true"><svg viewBox="0 0 50 27" class="hand"><path pathLength="1" d="M15 14C11 8 1 19 4 24C7 29 17 14 21 2C18 10 11 26 17 24Q21 23 27 12C20 28 27 28 38 10C37 16 46 20 39 24Q35 26 32 22Q37 24 47 16"/><path pathLength="1" d="M29 6l.5-1"/></svg><svg viewBox="0 0 12 10" class="insert"><path pathLength="1" d="M1 9L6 1L11 8"/></svg></span> avventure di</small> Dubbio<span class="red">.</span></span></a>'
     opening=text(p['apertura']).replace('\n','<br>')
     reader=conversation(p)
@@ -155,7 +162,7 @@ def build(p):
     next_chapter=''
     if pos+1 < len(eps):
         following=eps[pos+1]
-        next_chapter=f'<a class="continue" href="{following["id"]}.html#testo"><span>Continua con il {label(following).lower()}</span><b>{title(following)} <span aria-hidden="true">→</span></b></a>'
+        next_chapter=f'<a class="continue" href="{following["id"]}.html#testo"><span>Continua con il {label(following).lower()}</span><b>{title(following)} <span aria-hidden="true">→</span></b><em>{e(following.get("anticipazione",""))}</em></a>'
     start=f'<span>È la prima volta che incontri Dubbio? </span><a class="line" href="{eps[0]["id"]}.html#testo">Comincia dall’inizio →</a>' if pos else ''
     page=2*(eps.index(p)+1)
     pub=e(p['data'])
@@ -169,6 +176,8 @@ def build(p):
         left=f'<div class="copy">{left}</div>'
     book=dist/'Dubbio.pdf'
     size= (f' · {book.stat().st_size/1000000:.1f} MB'.replace('.',',')) if book.exists() else ''
+    if mode:
+        return standalone(p,logo,quote)
     return f'''<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le avventure di Dubbio · {e(p["apertura"].replace(chr(10)," "))} | {author}</title>
@@ -176,19 +185,19 @@ def build(p):
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 {social(p)}
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('lettura.js')}"></script></head>
+<link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('lettura.js')}"></script><script defer src="{resource('corti.js')}"></script></head>
 <body id="inizio" data-story="{p['id']}"><a class="skip" href="#testo">Vai al testo</a>
 <header><div class="wrap head">{logo}
 <a class="mobile-index" href="#puntate">Capitoli</a>
 <button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button>
-<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#puntate">Capitoli</a><a href="#chi">I personaggi</a><a href="#libro">Il libro</a>{external(p['link'],'Discutiamone su LinkedIn ↗')}</nav>
+<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#puntate">Capitoli</a><a href="#dubbi">I dubbi di Dubbio</a><a href="#chi">I personaggi</a><a href="#libro">Il libro</a>{external(p['link'],'Discutiamone su LinkedIn ↗')}</nav>
 <a href="#libro" class="btn outline">{icon("leggi")}Il libro</a></div>
 <div class="wrap intro"><p>Un papà, suo figlio e un gatto nero seduto sul tasto Invio.</p><nav aria-label="Discussione">{external(p['link'],'Discutiamone su LinkedIn')}</nav></div></header>
 <main>
 <section class="wrap hero" aria-labelledby="titolo">
 <div class="eyebrow">{icon("zampa")}{label(p)} <i aria-hidden="true">/</i> <span>{e(p.get("etichetta",p["tema"]))}</span></div>
 <h1 id="titolo" class="{'long' if len(p['apertura'])>19 else 'short'}">{opening}</h1>
-<img class="cover" fetchpriority="high" width="1402" height="1122" src="{e(p["illustrazione"])}" alt="{e(p["alt"])}">
+<img srcset="{variants(p)}" sizes="(max-width:790px) 94vw, min(50vw, 685px)" class="cover" fetchpriority="high" width="1402" height="1122" src="{e(p["illustrazione"])}" alt="{e(p["alt"])}">
 <p class="deck">{question}</p>
 <div class="actions"><a class="btn hot" href="#testo">{icon("leggi")}Leggi il capitolo</a>{film(p,'read')}</div>
 <div class="first">{start}<a id="resume" hidden class="line"></a></div>
@@ -201,7 +210,7 @@ def build(p):
 {selection}{chapter}{left}</article>
 <aside id="striscia">
 <div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
-<a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{e(p["fumetto"])}?v=elio" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
+<a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{webp(p["fumetto"])}" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
 <details class="script"><summary>Leggi la striscia in testo</summary><p>{e(p["descrizione"])}</p></details>
 </aside>
 <div class="after-story">{next_chapter}{to_readers}</div>
@@ -211,6 +220,7 @@ def build(p):
 <p>Ho rielaborato alcuni dei nostri scambi su LinkedIn, senza riportare i nomi.</p>
 </div>{reader}
 <div class="join">{external(p['link'],'Partecipa alla discussione su LinkedIn ↗')}</div></section>
+{gallery()}
 <section class="wrap archive" id="puntate"><h2>Capitoli<span class="red">.</span></h2>
 <ul>{extra}</ul></section>
 <section class="dark" id="libro"><div class="wrap duo">
@@ -225,24 +235,107 @@ def build(p):
 <section id="chi" class="wrap cast" aria-labelledby="personaggi">
 <h2 id="personaggi">I personaggi<span class="red">.</span></h2>
 <div class="portraits">
-<article id="elio"><div class="portrait"><img src="media/risposta-aperta.jpg?v=elio" alt="" loading="lazy"></div>
+<article id="elio"><div class="portrait"><img src="{webp("media/risposta-aperta.jpg")}" alt="" loading="lazy"></div>
 <div><h3>Elio</h3><p class="speaker">Secondo Dubbio</p></div>
 <p>«È il papà che abita a casa mia. A tavola dice sempre a suo figlio di mettere via il telefono. Ieri il bambino gli ha chiesto che ore fossero. Elio ha preso il telefono. Sono passati venti minuti e ancora non sappiamo che ore sono.»</p></article>
-<article id="dubbio"><div class="portrait"><img src="media/quiz.jpg" alt="" loading="lazy"></div>
+<article id="dubbio"><div class="portrait"><img src="{webp('media/quiz.jpg',320)}" alt="" loading="lazy"></div>
 <div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>
 <p>«L’ho disegnato per fare gli auguri di Natale. Il giorno dopo è uscito dallo schermo e si è seduto sul tasto Invio. Per farlo spostare devo spiegargli cosa sto per mandare e a chi. A volte, quando ho finito di spiegarglielo, cancello tutto.»</p></article>
-<article id="figlio"><div class="portrait"><img src="media/risposta-aperta.jpg?v=elio" alt="Il bambino di spalle." loading="lazy"></div>
+<article id="figlio"><div class="portrait"><img src="{webp("media/risposta-aperta.jpg")}" alt="Il bambino di spalle." loading="lazy"></div>
 <div><h3>Il figlio</h3><p class="speaker">Con parole sue</p></div>
 <p>«Papà dice che nella mia foto si vede solo la nuca. Lo so. L’ho scelta io. A Dubbio ho detto di scegliere la sua. È da ieri che mi chiede se secondo me si vede che ha un baffo storto.»</p></article>
 </div>
 <a class="line" href="natale.html#testo">Come si sono conosciuti →</a>
 </section>
 </main>
+<div class="farewell wrap"><img src="gatto.svg" width="54" height="47" alt="Dubbio">{e(p.get('congedo',''))}</div>
 <footer class="wrap">{logo}<span>Una rubrica di {author}</span><a href="#inizio">Torna in alto</a></footer>
-<dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a></dialog>
+<dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><button class="clipshare link" hidden>{icon('condividi')}Condividi il corto</button><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a><span role="status" class="feedback"></span></dialog>
+<span id="notice" role="status"></span></body></html>'''
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+@lru_cache(None)
+def webp(src,w=0):
+    dest=src.rsplit('.',1)[0]+(f'-{w}' if w else '')+'.webp'
+    if dest==src: return resource(src)
+    if not (dist/dest).exists() or (dist/dest).stat().st_mtime<(dist/src).stat().st_mtime:
+        with Image.open(dist/src) as img:
+            if w: img.thumbnail((w,2*w),Image.Resampling.LANCZOS)
+            img.save(dist/dest,quality=88,method=5)
+    return resource(dest)
+
+def small(p):return webp(p['illustrazione'],320)
+def variants(p):
+    return ', '.join(f"{webp(p['illustrazione'],w)} {w}w" for w in (720,1402))
+
+def gallery():
+    cards=[]
+    for ep in reversed(eps):
+        for slug,line,frame in ep.get('dubbi',[]):
+            link=f'dubbio-{slug}.html'
+            cards.append(f'''<article><a href="{link}"><img loading="lazy" width="720" height="900" src="media/battuta-{frame}.jpg" alt="«{e(line)}»"><span>{label(ep)} · {title(ep)}</span></a>
+<button class="link" hidden data-send="{link}" data-caption="«{e(line)}»">{icon("condividi")}Condividi la battuta</button></article>''')
+    return f'''<section class="wrap quotes" id="dubbi"><h2>I dubbi di Dubbio<span class="red">.</span></h2>
+<p>«Posso dire la mia?»</p><div class="panels">{''.join(cards)}</div></section>'''
+
+def quote_preview(slug,line,frame):
+    name=f'media/dubbio-{slug}.jpg'
+    if (dist/name).exists() and (dist/name).stat().st_mtime>(dist/f'media/battuta-{frame}.jpg').stat().st_mtime: return name
+    canvas=Image.new('RGB',(1200,630),'#fcfbf8')
+    crop=ImageOps.fit(Image.open(dist/f'media/battuta-{frame}.jpg').crop((0,214,720,900)),(520,630),centering=(.5,.5))
+    canvas.paste(crop,(680,0))
+    pen=ImageDraw.Draw(canvas)
+    font=lambda size:ImageFont.truetype(str(dist/'font/fraunces/Fraunces_700Bold.ttf'),size)
+    pen.text((54,60),'I dubbi di Dubbio',font=font(37),fill='#bf291c')
+    words=('«'+line+'»').split();rows=[''];face=font(60)
+    for word in words:
+        test=(rows[-1]+' '+word).strip()
+        if face.getlength(test)>575: rows.append(word)
+        else: rows[-1]=test
+    pen.multiline_text((50,298-36*len(rows)),'\n'.join(rows),font=face,fill='#171615',spacing=8)
+    pen.text((54,535),data['autore'],font=font(28),fill='#5a554e')
+    canvas.save(dist/name,quality=90,optimize=True)
+    return name
+
+def successor(p):
+    return next((q["id"] for q in eps[eps.index(p)+1:] if q.get("video")), "")
+
+def standalone(p,logo,quote):
+    slug=p['id']
+    if quote:
+        key,line,frame=quote
+        page=f'dubbio-{key}.html'
+        caption='«'+line+'»'
+        meta=social(p,page,caption,'I dubbi di Dubbio · '+p['titolo'],quote_preview(*quote))
+        body=f'''<img class="panel" width="720" height="900" src="media/battuta-{frame}.jpg" alt="{e(caption)}">'''
+        extras=f'<a class="line" download="Dubbio-{key}.jpg" href="media/battuta-{frame}.jpg">Salva la vignetta</a>'
+        back='I dubbi di Dubbio'
+    else:
+        page=f'corto-{slug}.html'
+        caption='Il corto · '+ ' '.join(p['apertura'].split())
+        meta=social(p,page,caption,p['durata']+' · '+p['domanda'])
+        body=f'''<div class="screen"><video aria-label="{title(p)}" controls playsinline preload="metadata" poster="{webp(p['illustrazione'],720)}" src="{resource(p['video'])}"></video></div>'''
+        extras=f'<a class="line" href="{resource(p["trascrizione"])}">Trascrizione del corto</a>'
+        back='Capitoli'
+    return f'''<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(caption)} · Dubbio</title>{meta}
+<link rel="icon" href="gatto.svg"><link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('corti.js')}"></script></head>
+<body class="single" data-story="{slug}" data-next="{successor(p)}"><header class="wrap head">{logo}<a class="line" href="index.html#{'dubbi' if quote else 'puntate'}">{back}</a></header>
+<main class="wrap solo">{body}<div><div class="eyebrow">{icon('zampa')}{label(p)}</div>
+<h1>{title(p)}</h1><p>{e(caption if quote else p['domanda'])}</p>
+<div class="actions"><a class="btn hot" href="{slug}.html#testo">Leggi il racconto</a>
+<button hidden class="link" data-send="{page}" data-caption="{e(caption)}">{icon('condividi')}Condividi {'la battuta' if quote else 'il corto'}</button></div>
+{extras}<p class="by">Una rubrica di {e(data['autore'])}</p></div></main>
 <span id="notice" role="status"></span></body></html>'''
 
 for p in eps:
-    (dist/(p['id']+'.html')).write_text(build(p),encoding='utf8')
+    name=p['id']
+    (dist/(name+'.html')).write_text(build(p),encoding='utf8')
+    if p.get('video'):
+        (dist/f'corto-{name}.html').write_text(build(p,'film'),encoding='utf8')
+    for row in p.get('dubbi',[]):
+        (dist/f'dubbio-{row[0]}.html').write_text(build(p,'quote',row),encoding='utf8')
 (dist/'index.html').write_bytes((dist/(eps[-1]['id']+'.html')).read_bytes())
 (dist/'.nojekyll').touch()
