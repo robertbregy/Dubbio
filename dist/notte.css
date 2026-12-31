@@ -65,3 +65,8 @@ footer a:focus-visible{outline:2px solid var(--ocra);outline-offset:7px}
   footer svg{width:1.6rem}
 }
 @media print{.occhi{animation:none}article{break-inside:avoid}footer{display:none}}
+
+/* Stampatello a matita, su due righe di quaderno. */
+@font-face{font-family:Quaderno;src:url(font/caveat/Caveat-Regular.woff) format("woff");font-display:swap}
+article .quaderno{width:fit-content;max-width:93%;margin:1.65rem 1% 0 auto;padding-inline:.2em;color:#b9d4eb;font:400 clamp(1.29rem,2.38vw,1.71rem)/1.42 "Chalkboard SE",Quaderno,cursive;letter-spacing:.025em;text-transform:uppercase;transform:rotate(1.4deg) skewX(9deg);background:repeating-linear-gradient(transparent 0 calc(1.42em - 1px),#90b4d046 calc(1.42em - 1px) 1.42em);text-wrap:pretty}
+article .quaderno+.quaderno{margin-top:1.05rem;transform:rotate(-2.5deg) skewX(8deg);font-size:clamp(1.58rem,2.8vw,1.95rem)}

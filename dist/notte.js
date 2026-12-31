@@ -1,14 +1,32 @@
 (() => {
   // Il taccuino è già sul sito. Ogni foglio si apre alla sua ora, anche offline.
+  let timer;
   function apri() {
+    if (document.hidden) return;
+    window.clearTimeout(timer);
     const ora = Date.now();
-    for (const foglio of document.querySelectorAll('template[data-dal]')) {
-      if (ora >= Date.parse(foglio.dataset.dal)) foglio.replaceWith(foglio.content);
+    let prossimo = Infinity, cambiato;
+    // Una pagina appena riaperta può contenere segni aggiunti in un'altra notte.
+    do {
+      cambiato = false;
+      for (const foglio of document.querySelectorAll('template[data-dal]')) {
+        const dal = Date.parse(foglio.dataset.dal);
+        if (ora >= dal) {
+          foglio.replaceWith(foglio.content);
+          cambiato = true;
+        } else if (dal < prossimo) prossimo = dal;
+      }
+    } while (cambiato);
+    if (Number.isFinite(prossimo)) {
+      timer = window.setTimeout(apri, Math.min(prossimo - ora, 86400000));
     }
   }
   apri();
   window.addEventListener('pageshow', apri);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) apri(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) window.clearTimeout(timer);
+    else apri();
+  });
 
   const uscita = document.querySelector('footer a');
   // Si torna al ritratto che ha fatto da ingresso. Link diretto o referrer

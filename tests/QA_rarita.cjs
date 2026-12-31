@@ -19,10 +19,11 @@ function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=fals
       classList:{contains:c=>classes.has(c),add(c){if(c==='annotato')marks.push([id,now]);classes.add(c)},remove(c){classes.delete(c)}},
       getAttribute(k){return this[k]??null},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]},
       querySelector(){return this},closest(){return this}
-    };el.note={textContent:''};el.parentElement={querySelector:sel=>sel==='.postilla'?el.note:null};return el;
+    };el.note={textContent:'',getBoundingClientRect(){return {top:el.top+40,bottom:el.top+66}}};
+    el.parentElement={querySelector:sel=>sel==='.postilla'?el.note:null};return el;
   };
   const targets=Array.from({length:count},(_,i)=>node(1200,'riga-'+i));
-  const cat=node(1300,'cat'),logo=node(8,'logo'),viewer={open:false};
+  const cat=node(1300,'cat'),logo=node(8,'logo'),viewer=Object.assign(new EventTarget(),{open:false});
   const els={'#viewer':viewer,'.farewell img':standalone?null:cat,'header .logo img':logo};
   doc.body={dataset:{story}};doc.documentElement={clientWidth:width};doc.hidden=hidden;
   doc.querySelector=sel=>els[sel]??null;
@@ -69,7 +70,12 @@ function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=fals
     removeItem(k){if(sessionOff)throw Error('disabled');session.delete(k)}
   };
   run(win,doc,storage,{now:()=>now},math,Image,IO,()=>motion,844,width,(f,t)=>timer(f,t,true),clear,timer,clear,sessionStorage);
-  return {obs,jobs,data,poses,marks,randoms,viewer,targets,see,tick,session,get now(){return now},
+  return {obs,jobs,data,poses,marks,randoms,viewer,targets,see,tick,session,cat,get now(){return now},
+    scroll(){doc.dispatchEvent(new Event('scroll'))},
+    seeCat(){
+      cat.top=700;
+      for(const ob of [...obs]) if(ob.targets.has(cat))ob.cb([{target:cat,intersectionRatio:1}]);
+    },
     storageOff(){blocked=true},hide(h=true){doc.hidden=h;doc.dispatchEvent(new Event('visibilitychange'))},
     reduce(){motion.matches=true;motion.dispatchEvent(new Event('change'))},
     close(){win.dispatchEvent(new Event('pagehide'))},
@@ -174,6 +180,36 @@ console.log('OK: 100 fast navigations do not roll again; a new visit is eligible
   assert.equal(one.marks.length+two.marks.length,1);
 }
 console.log('OK: home → story, no re-roll, correct text, rapid scroll, expiration, broken session, duplicate tabs');
+{
+  const v=visit();
+  assert.equal(v.targets.filter(t=>t.classList.contains('a-margine')).length,1);
+  v.see(.90);v.tick(5000);none(v,'waiting at the edge');
+  assert(v.obs.size===1 && v.session.has(TICKET));
+  v.see(1);v.tick(5000);assert.equal(v.marks.length,1);
+  const next=visit();next.see(1);next.viewer.open=true;next.tick(3400);
+  next.viewer.open=false;next.viewer.dispatchEvent(new Event('close'));
+  next.tick(3500);assert.equal(next.marks.length,1);
+}
+{
+  const yawn='dubbio:sbadiglio-in-attesa';
+  const v=visit({chance:.03,rest:.5});
+  v.tick(62000);v.close();
+  const {session,data}=v;
+  assert.deepEqual(JSON.parse(session.get(yawn)),{target:180,seconds:62,expires:NOW+H/2});
+  const follow=visit({session,data,now:v.now+600,story:'verifica-eta'});
+  assert.equal(follow.randoms.length,0);assert.deepEqual(follow.poses,['sbadiglio.svg']);
+  follow.tick(60000);follow.scroll();follow.tick(57000);assert.equal(follow.obs.size,0);
+  follow.tick(1000);assert.equal(follow.obs.size,1);follow.close();
+  const tail=visit({session,data,now:follow.now+500});
+  assert.equal(tail.obs.size,1);tail.seeCat();tail.tick(1500);
+  assert.equal(tail.cat.src,'sbadiglio.svg');assert(!session.has(yawn));
+  tail.tick(2500);assert.equal(tail.cat.src,'gatto.svg');
+  none(visit({session,data,now:tail.now+500}));
+  const off=visit({chance:.03,sessionOff:true});off.close();
+  const late=visit({chance:.03});late.tick(65000);late.close();
+  none(visit({session:late.session,data:late.data,now:NOW+H/2+500}),'expired yawn');
+}
+console.log('OK: clipped note, dialog close, reading clock and single yawn across page changes');
 const n={};
 for(let i=0;i<10000;i++){
   const v=visit({chance:(i+.5)/10000});

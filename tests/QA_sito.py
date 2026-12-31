@@ -1,0 +1,109 @@
+"""Eseguire dopo build.py. Controlli senza dipendenze di rete."""
+from collections import Counter
+from copy import deepcopy
+from hashlib import sha256
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+import sys, json, re
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root))
+from serie import verifica_indirizzi
+dist = root / 'dist'
+eps = json.loads((root / 'puntate.json').read_text(encoding='utf-8'))['puntate']
+verifica_indirizzi(eps)
+for nome in ['index','vignette','secondo-dubbio',eps[0]['id'],'corto-'+eps[0]['id']]:
+    probe = deepcopy(eps)
+    probe[-1]['id'] = nome
+    try:
+        verifica_indirizzi(probe)
+        raise AssertionError('Indirizzo accettato: '+ nome)
+    except ValueError:
+        pass
+probe = deepcopy(eps)
+probe[-1]['dubbi'].append(probe[0]['dubbi'][0])
+try:
+    verifica_indirizzi(probe)
+    raise AssertionError('Vignetta duplicata accettata')
+except ValueError:
+    pass
+
+
+class Page(HTMLParser):
+    def __init__(self, file):
+        super().__init__()
+        self.file = file
+        self.ids = set()
+        self.links = []
+        self.panels = []
+        self.labels = []
+        self.acts = []
+        self.feed(file.read_text(encoding='utf-8'))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if 'id' in a:
+            assert a['id'] not in self.ids, (self.file, a['id'])
+            self.ids.add(a['id'])
+        for key in ('href','src','poster','data-send','data-film','data-txt'):
+            if a.get(key):
+                self.links.append(a[key])
+        if a.get('srcset'):
+            self.links.extend(pair.strip().split()[0] for pair in a['srcset'].split(','))
+        if a.get('property') in ('og:image', 'og:url'):
+            self.links.append(a['content'])
+        if tag == "body": self.story = a.get("data-story")
+        if tag == 'img' and a['src'].startswith('media/battuta-'):
+            self.panels.append(a['src'].split('?')[0])
+        if tag == 'button' and ('share' in a.get('class','').split() or a.get('data-send','').startswith('dubbio-')):
+            self.labels.append(a.get('aria-label'))
+        if tag=='video' or 'data-film' in a:
+            self.acts.append(a)
+
+
+from functools import lru_cache
+@lru_cache(None)
+def impronta(file): return sha256(file.read_bytes()).hexdigest()
+
+pages = {file.name:Page(file) for file in dist.glob('*.html')}
+n=0
+for name,page in pages.items():
+    for link in page.links:
+        url=urlsplit(link)
+        if url.netloc and url.netloc!='robertbregy.github.io': continue
+        path=url.path.removeprefix('/Dubbio/') or name
+        if url.path=='/Dubbio/': path='index.html'
+        dest = dist/path
+        assert dest.is_file(), (name,link)
+        if url.fragment and path.endswith('.html'):
+            assert url.fragment in pages[path].ids, (name,link)
+        if re.fullmatch('v=[a-f0-9]{10}',url.query) and dest.suffix!='.html':
+            assert impronta(dest).startswith(url.query[2:]), (name,link)
+        n+=1
+    if page.labels and not name.startswith('dubbio-'):
+        assert all(page.labels) and len(set(page.labels))==len(page.labels), name
+    if name not in ('index.html',*(p['id']+'.html' for p in eps)):
+        assert 'secondo-dubbio.html' not in page.links
+    for action in page.acts:
+        src = action.get('data-film',action.get('src','')).split('?')[0]
+        ep = next(p for p in eps if p['id']==action.get('data-slug',page.story))
+        assert ep['video']==src, (name,src)
+        expected = '«'+ep['dopo_corto']+'»' if ep.get('dopo_corto') else None
+        assert action.get('data-after')==expected, name
+
+all_panels=[]
+for p in reversed(eps):
+    page=pages[p['id']+'.html']
+    panel_files=[f'media/battuta-{row[2]}.jpg' for row in p.get('dubbi',[])]
+    assert page.panels == panel_files
+    all_panels.extend(panel_files)
+    assert 'vignette.html' in page.links and '#originale' not in page.links
+    assert all('riga-'+str(i+1) in page.ids for i,_ in enumerate(p['racconto']))
+    assert 'originale' in page.ids and 'puntate' in page.ids
+    assert page.links.count('secondo-dubbio.html')==1
+    assert 'data-film=' in page.file.read_text().split('class="story-end"')[1].split('</article>')[0] or not p.get('video')
+assert pages['index.html'].panels == all_panels[:3]
+assert Counter(pages['vignette.html'].panels)==Counter(all_panels)
+print(f'OK · {len(pages)} pagine, {n} destinazioni, {len(all_panels)} vignette, integrità degli indirizzi e note dopo i titoli.')

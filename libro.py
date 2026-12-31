@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Genera il libro di Dubbio da puntate.json. Dipendenza: reportlab >= 4."""
 from pathlib import Path
-from serie import puntata
+from serie import indice, puntata
+from typing import NamedTuple
 import argparse
 import json
 import math
@@ -16,6 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 rl_config.useA85 = 0  # Mantiene i JPEG originali, senza ricodifica.
 SITE = "https://robertbregy.github.io/Dubbio/"
 W, H, M = 612, 936, 55
+BODY, FIRST, CONT, LAST = 14, 182, 98, H-84
 K, R, GRAY = "#181819", "#d83124", "#504E4B"
 WHITE, LINE, YELLOW = "#ffffff", "#cecec9", "#ffbb29"
 FILES = {
@@ -70,6 +72,67 @@ def titolo_racconto(ep):
     return ep.get('titolo_racconto') or ep['titolo']
 
 
+def titolo(ep):
+    return ' '.join(ep['apertura'].split())
+
+
+class Riga(NamedTuple):
+    text: str
+    face: str
+    pad: float      # Spazio di paragrafo prima della riga
+    penalty: int    # Costo del cambio pagina prima della riga
+
+
+def impagina(ep):
+    # Corpo costante. La prosecuzione mantiene i paragrafi e le battute
+    # possibilmente uniti, anche con un testo più lungo di una doppia pagina.
+    body = ep.get('racconto') or ep['testo']
+    lines = []
+    previous_dialogue = False
+    for p in body:
+        dialogue = p.lstrip().startswith('«')
+        exchange = dialogue and previous_dialogue
+        previous_dialogue = dialogue
+        emphasis = p.strip() in (ep.get('citazione', ep.get('domanda', '')).strip(),
+                                 'L’ho chiamato Dubbio.')
+        face = 'LoraB' if emphasis else 'Lora'
+        paragraph = wrap(p, face, BODY, W-2*M)
+        for j, line in enumerate(paragraph):
+            if j == 0:
+                lines.append(Riga(line, face, .35 if exchange else 1, 6 if exchange else 0))
+            else:
+                orphan = j == 1 or j == len(paragraph)-1
+                lines.append(Riga(line, face, 0, 1600 if orphan else 125))
+    if not lines:
+        raise ValueError('Puntata senza testo')
+    # Per ciascun inizio scegli il minor numero di pagine, poi la ripartizione
+    # con margini inferiori più equilibrati e il minor numero di frasi spezzate.
+    n = len(lines)
+    plans = [None]*n + [(0, 0, n)]
+    for lo in range(n-1, -1, -1):
+        room = LAST - (CONT if lo else FIRST)
+        used = 0
+        for hi in range(lo+1, n+1):
+            if hi > lo+1:
+                used += 17.5 + 1.5 * lines[hi-1].pad
+            if used > room:
+                break
+            pages, cost, _ = plans[hi]
+            cost += ((room-used)/18)**2
+            if hi < n:
+                cost += lines[hi].penalty
+            candidate = (1+pages, cost, hi)
+            if plans[lo] is None or candidate < plans[lo]:
+                plans[lo] = candidate
+    pieces = []
+    start = 0
+    while start < n:
+        end = plans[start][2]
+        pieces.append(lines[start:end])
+        start = end
+    return pieces
+
+
 class Libro:
     def __init__(self, root):
         self.data = json.loads((root/'puntate.json').read_text(encoding='utf-8'))
@@ -79,6 +142,23 @@ class Libro:
             raise ValueError('Aggiungere almeno una puntata prima di stampare.')
         for face,path in FILES.items():
             pdfmetrics.registerFont(TTFont(face,str(self.out/'font'/path)))
+        self.gruppi = indice(self.data)
+        self.capitoli = {ep['id']: label for label, gruppo in self.gruppi for ep in gruppo}
+        self.aperture = {gruppo[0]['id']: i for i,(label,gruppo) in enumerate(self.gruppi) if label}
+        self.fogli = {}
+        self.pagine = {}
+        # Le puntate restano in sequenza cronologica. Ogni doppia pagina
+        # finale accosta l’ultima pagina del racconto alla sua striscia.
+        page = 2
+        for ep in self.stories:
+            key = ep['id']
+            parts = self.fogli[key] = impagina(ep)
+            comic = page + len(parts) + int(len(parts)%2 == 0)
+            self.pagine[key] = (page, comic)
+            page = comic + 1
+        self.indici = self.index_pages()
+        self.rimandi = {ep['id']: i for i, entries in enumerate(self.indici)
+                        for _, ep in entries}
         self.file = self.out/'Dubbio.pdf'
         self.c = canvas.Canvas(str(self.file), pagesize=(W,H), pageCompression=1,
                                initialFontName='Sans', pdfVersion=(1,6), invariant=1)
@@ -157,76 +237,98 @@ class Libro:
         self.text(W/2,883,('Edizione del '+self.data['edizione']).upper(),'SansB',10.7,GRAY,'center',1.8)
         self.c.showPage()
 
-    def running(self, ep, comic=False):
+    def running(self, ep, opening=False, comic=False):
         self.brand(M,45,22)
-        self.text(W-M,43,(puntata(ep)+'   /   '+ep['tema']).upper(),
-                  'SansB',10.2,GRAY,'right',1.05)
+        key = ep['id']
+        label = self.capitoli[key] if opening else ''
+        if not label:
+            label = puntata(ep) + '   /   ' + titolo(ep)
+        label = label.upper()
+        size = fit(label,'SansB',10.2,W-2*M-105,.95)
+        self.text(W-M,43,label,'SansB',size,GRAY,'right',.95)
         self.rule(60)
         self.rule(H-60)
         page = self.c.getPageNumber()
-        self.text(W-M if comic else M,H-34,str(page),'SansB',12,K,'right' if comic else 'left')
-        url = SITE + ep['id'] + '.html'
-        x = W-135 if comic else 135
+        right = page % 2 == 1
+        self.text(W-M if right else M,H-34,str(page),'SansB',12,K,'right' if right else 'left')
+        url = SITE + key + '.html'
+        x = W-135 if right else 135
         self.text(x,H-34,'Indice','SansB',13,GRAY,'center')
-        self.c.linkRect('Indice','index',(x-32,17,x+32,53),relative=0,thickness=0)
+        self.c.linkRect('Indice','index'+str(self.rimandi[key]),(x-32,17,x+32,53),relative=0,thickness=0)
         if comic:
-            self.web_link(M,H-34,url,'Racconto e corto','left')
+            self.web_link(M,H-34,url,'Racconto e corto' if ep.get('video') else 'Racconto','left')
             self.web_link(W/2,H-34,url+'#lettori','I vostri dubbi',color=GRAY)
         else:
             self.web_link(W/2,H-34,url+'#testo','Leggi sul sito')
             if ep.get('link'):
-                self.web_link(W-M,H-34,ep['link'],'Post su LinkedIn','right',GRAY,12.5)
+                self.web_link(M if right else W-M,H-34,ep['link'],'Post su LinkedIn',
+                              'left' if right else 'right',GRAY,12.5)
 
-    def article(self, ep, seq):
-        self.bookmark('puntata'+str(seq),puntata(ep)+' · '+titolo_racconto(ep))
-        self.running(ep)
-        self.text(M,93,ep['data'].upper(),'SansB',10.7,R,tracking=1.25)
-        title=titolo_racconto(ep)
-        sz=max(29,fit(title,'Fraunces',40,W-2*M,-.9))
-        titlelines=wrap(title,'Fraunces',sz,W-2*M+min(len(title)-1,22)*.9)
-        if width(title,'Fraunces',sz,-.9) <= W-2*M+.01:
-            titlelines=[title]
-        for j,line in enumerate(titlelines):
-            self.text(M-1.4,140+j*sz*1.1,line,'Fraunces',sz,tracking=-.9)
-        top=163+(len(titlelines)-1)*sz*1.1
-        target=H-85-top
-        body=ep.get('racconto') or ep['testo']
-        if not body:
-            raise ValueError('Puntata senza testo')
-        # Le battute consecutive si leggono come un solo scambio.
-        dialogue = [p.lstrip().startswith('«') for p in body]
-        spaces = [0] + [.35 if dialogue[j] and dialogue[j-1] else 1
-                          for j in range(1, len(body))]
-        for step in range(164 if ep.get('racconto') else 148,89,-1):
-            size=step/10
-            paragraphs=[]
-            for i,p in enumerate(body):
-                emphasis=p.strip() in (ep.get('citazione',ep.get('domanda','')).strip(), 'L’ho chiamato Dubbio.')
-                face='LoraB' if emphasis else 'Lora'
-                paragraphs.append((wrap(p,face,size,W-2*M),face,R if emphasis else K))
-            count = sum(len(lines) for lines,face,ink in paragraphs)
-            gap = sum(spaces)
-            if count*size*1.29 + gap*size*.46 <= target:
-                break
-        else:
-            raise ValueError(f"Il testo della puntata {ep['numero']} è troppo lungo per una pagina.")
-        leading=min(size*1.51,target/(count+gap*.36))
-        pspace=min(size*.76,(target-leading*count)/max(1,gap))
-        y=top+size
-        for pad,(lines,face,tone) in zip(spaces, paragraphs):
-            y+=pspace*pad
-            for line in lines:
-                self.text(M,y,line,face,size,tone)
-                y+=leading
-        if y-leading > H-83:
-            raise ValueError('Il testo della puntata eccede lo spazio previsto.')
-        self.c.showPage()
+    def heading(self, ep):
+        self.running(ep, opening=True)
+        self.text(M,88,puntata(ep).upper(),'SansB',10.8,R,tracking=1.25)
+        self.text(W-M,88,ep['data'].upper(),'SansB',10.3,GRAY,'right',1.2)
+        title = titolo(ep)
+        size = fit(title,'Fraunces',38,W-2*M,-.8)
+        self.text(M-1,127,title,'Fraunces',size,tracking=-.8)
+        sub = titolo_racconto(ep)
+        self.text(M,152,sub,'Fine',fit(sub,'Fine',19,W-2*M),GRAY)
 
-    def comic(self, ep, seq):
-        self.bookmark('comic'+str(seq),'Il fumetto',1)
-        self.running(ep,True)
+    def article(self, ep):
+        key = ep['id']
+        self.c.bookmarkPage('puntata-'+key, fit='Fit')
+        if key in self.aperture:
+            self.c.bookmarkPage('capitolo'+str(self.aperture[key]), fit='Fit')
+        parts = self.fogli[key]
+        # Se ci sono due pagine (o un altro numero pari), un frontespizio
+        # illustrato riallinea l’ultimo foglio del testo alla pagina sinistra.
+        opener = len(parts)%2 == 0
+        if opener:
+            self.heading(ep)
+            self.picture(ep['illustrazione'],M-10,194,W-2*M+20,608,ep.get('alt', ''))
+            self.c.showPage()
+        self.c.bookmarkPage('racconto-'+key, fit='Fit')
+        for i, lines in enumerate(parts):
+            if not i and not opener:
+                self.heading(ep)
+            else:
+                self.running(ep)
+            y = CONT if i else FIRST
+            if not i and opener:
+                sub = titolo_racconto(ep)
+                self.text(M,133,sub,'Fraunces',fit(sub,'Fraunces',33,W-2*M))
+            pads = sum(line.pad for line in lines[1:])
+            steps = len(lines)-1
+            free = LAST - y - 17.5*steps - 1.5*pads
+            # La pagina può respirare un poco di più se lo spazio lo consente.
+            ratio = min(1, max(0,free)/max(1,3.8*steps + 5.5*pads))
+            leading, gap = 17.5+3.8*ratio, 1.5+5.5*ratio
+            for j,line in enumerate(lines):
+                if j:
+                    y += leading + gap*line.pad
+                self.text(M,y,line.text,line.face,BODY,R if line.face == 'LoraB' else K)
+            if y > LAST+.01:
+                raise ValueError('Testo fuori margine in ' + key)
+            self.c.showPage()
+
+    def comic(self, ep):
+        self.c.bookmarkPage('striscia-'+ep['id'], fit='Fit')
+        self.running(ep, comic=True)
         self.picture(ep['fumetto'],M-3,80,W-2*M+6,H-160,ep.get('descrizione',''))
         self.c.showPage()
+
+    def outline(self):
+        # L’indice e i segnalibri sono tematici anche quando una nuova
+        # puntata riprende un capitolo precedente.
+        for i,(heading,group) in enumerate(self.gruppi):
+            depth = int(bool(heading))
+            if heading:
+                self.c.addOutlineEntry(heading,'capitolo'+str(i))
+            for ep in group:
+                key = ep['id']
+                self.c.addOutlineEntry(puntata(ep)+' · '+titolo(ep),'puntata-'+key,depth)
+                self.c.addOutlineEntry(titolo_racconto(ep),'racconto-'+key,depth+1)
+                self.c.addOutlineEntry('La striscia','striscia-'+key,depth+1)
 
     def eyes(self,x,y):
         self.c.saveState()
@@ -249,29 +351,60 @@ class Libro:
             self.c.restoreState()
         self.c.restoreState()
 
+    def index_pages(self):
+        # Ripeti il titolo del capitolo alle voltate, senza intestazioni orfane.
+        pages, entries, used = [], [], 0
+        for heading, group in self.gruppi:
+            for k, ep in enumerate(group):
+                label = heading if not k else ''
+                if used + (40 if label else 0) + 64 > 608:
+                    pages.append(entries)
+                    entries, used, label = [], 0, heading
+                entries.append((label,ep))
+                used += (40 if label else 0) + 64
+        pages.append(entries)
+        return pages
+
     def index(self):
-        page_size=15
-        parts=[self.stories[j:j+page_size] for j in range(0,len(self.stories),page_size)]
+        parts = self.indici
         for j,entries in enumerate(parts):
-            self.bookmark('index'+(str(j) if j else ''),'Indice' if not j else 'Indice · '+str(j+1))
+            name = 'Indice' if not j else 'Indice · '+str(j+1)
+            self.bookmark('index'+str(j),name,int(j>0))
             self.c.setFillColor(HexColor(K))
             self.c.rect(0,0,W,H,stroke=0,fill=1)
             self.text(M,103,'Indice','Fraunces',47,WHITE,tracking=-1.2)
             self.text(W-M,100,self.data['edizione'].upper(),'SansB',10.7,WHITE,'right',1.2)
-            y=141
-            for k,ep in enumerate(entries):
-                i=j*page_size+k
+            y=127
+            for heading,ep in entries:
+                if heading:
+                    cap = heading.upper()
+                    self.text(M,y+25,cap,'SansB',fit(cap,'SansB',11.5,W-2*M,1.08),YELLOW,tracking=1.08)
+                    y+=40
                 self.rule(y,'#585757')
-                self.text(M,y+26,str(ep['numero']).zfill(2),'SansB',11.8,YELLOW,tracking=.75)
-                label=titolo_racconto(ep)
-                size=fit(label,'Fine',18,W-2*M-85)
-                self.text(M+43,y+27,label,'Fine',size,WHITE)
-                self.text(W-M,y+26,str(i*2+2),'SansB',12.6,WHITE,'right')
-                self.c.linkRect(label,'puntata'+str(i),(M,H-y-42,W-M,H-y),relative=0,thickness=0)
-                y+=42
+                self.text(M,y+29,str(ep['numero']).zfill(2),'SansB',12.4,YELLOW,tracking=.7)
+                label = titolo(ep)
+                size = fit(label,'Fraunces',21,W-2*M-86)
+                self.text(M+43,y+29,label,'Fraunces',size,WHITE)
+                sub = titolo_racconto(ep)
+                self.text(M+43,y+49,sub,'Fine',fit(sub,'Fine',14.8,W-2*M-86),'#cec8bd')
+                self.text(W-M,y+29,str(self.pagine[ep['id']][0]),'SansB',12.6,WHITE,'right')
+                self.c.linkRect(puntata(ep)+' · '+label,'puntata-'+ep['id'],
+                                (M,H-y-64,W-M,H-y),relative=0,thickness=0)
+                y+=64
             self.rule(y,'#585757')
+            if len(parts)>1:
+                self.text(M+148,101,f'{j+1} / {len(parts)}','SansB',13,YELLOW)
+                for offset, caption in [(-1, '‹ Precedente'), (1, 'Successivo ›')]:
+                    if 0 <= j+offset < len(parts):
+                        x = M if offset < 0 else W-M
+                        length = self.text(x,807,caption,'SansB',13,WHITE,
+                                           'left' if offset < 0 else 'right')
+                        left = x if offset < 0 else x-length
+                        self.c.linkRect(caption,'index'+str(j+offset),
+                                        (left-4,H-819,left+length+4,H-786),relative=0,thickness=0)
+
             if j+1 == len(parts):
-                ep=entries[-1]
+                ep=self.stories[-1]
                 body = ep.get('racconto') or ep['testo']
                 quote = self.data.get('citazione') or ep.get('citazione') or next(
                     (p for p in body if p.startswith(('Mi ero preoccupato di chi', 'I figli sono un dono.'))), ep.get('domanda'))
@@ -297,9 +430,10 @@ class Libro:
 
     def generate(self):
         self.cover()
-        for i,ep in enumerate(self.stories):
-            self.article(ep,i)
-            self.comic(ep,i)
+        for ep in self.stories:
+            self.article(ep)
+            self.comic(ep)
+        self.outline()
         self.index()
         self.c.save()
         return self.file

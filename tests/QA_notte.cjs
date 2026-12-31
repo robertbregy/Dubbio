@@ -24,29 +24,43 @@ function test(referrer) {
   }));
   doc.querySelectorAll=selector=>{
     assert.equal(selector,'template[data-dal]');
-    return pages.filter(p=>!shown.has(p.content));
+    return pages.filter(p=>!shown.has(p.content) &&
+      (!parents.has(p.content)||shown.has(parents.get(p.content))));
   };
   doc.querySelector=selector=>{assert.equal(selector,'footer a');return exit};
   doc.referrer=referrer;
-  let now=Date.parse('2026-12-31T12:00:00+01:00');
+  let now=Date.parse('2026-12-31T12:00:00+01:00'), timer;
+  win.setTimeout=(fn,ms)=>timer={fn,ms};
+  win.clearTimeout=()=>{timer=null};
+  const parents = new Map(journal.flatMap(entry =>
+    (entry.a_matita||[]).map(note=>[note.quando,entry.quando])));
   const run = new Function('window','document','Date','URL','location',src);
   run(win,doc,{now:()=>now,parse:Date.parse},URL,new URL(url+'secondo-dubbio.html'));
   assert.equal(shown.size,0);
-  const debut=journal.length-pages.length;
-  assert.ok(debut>0);
-  for (const entry of journal.slice(debut)) {
+  const future=journal.flatMap(entry=>[entry,...(entry.a_matita||[])])
+    .filter(entry=>Date.parse(entry.quando)>now)
+    .sort((a,b)=>Date.parse(a.quando)-Date.parse(b.quando));
+  assert.equal(pages.length,future.length);
+  assert.equal(parents.size,2);
+  for (const entry of future) {
     now=Date.parse(entry.quando)-1;
     win.dispatchEvent(new Event('pageshow'));
     assert.ok(!shown.has(entry.quando));
+    assert.equal(timer.ms,1);
     now++;
+    if (parents.has(entry.quando)) {
+      timer.fn();
+      assert.ok(shown.has(entry.quando));
+    }
     doc.hidden=true;
     doc.dispatchEvent(new Event('visibilitychange'));
-    assert.ok(!shown.has(entry.quando));
+    assert.equal(shown.has(entry.quando),parents.has(entry.quando));
     doc.hidden=false;
     doc.dispatchEvent(new Event('visibilitychange'));
     assert.ok(shown.has(entry.quando));
   }
   assert.equal(shown.size, pages.length);
+  assert.equal(timer,null);
   win.dispatchEvent(new Event('pageshow'));
   doc.dispatchEvent(Object.assign(new Event('keydown'),{key:'Escape'}));
   assert.equal(exit.clicked,true);

@@ -163,7 +163,7 @@ dialog::backdrop{background:#12110fed}
   .hero .btn{font-size:.925rem}.hero .hot{padding-inline:.95rem;gap:.45rem}.hero .actions{gap:.95rem}.head{gap:.5rem}.logo img{width:2.4rem}.meta{font-size:.8rem}.choice{font-size:.925rem}.hero .cover{width:93%}
 }
 @media(max-width:365px){
-  .head .leggi{display:none}.eyebrow{font-size:.76rem}.hero .actions{gap:.55rem}.hero .hot{padding-inline:.7rem}.hero .btn{font-size:.88rem}.head .btn{padding-inline:.75rem}.meta span:last-child{display:none}
+  .head .leggi{display:none}.eyebrow{font-size:.76rem}.hero .actions{gap:.55rem}.hero .hot{padding-inline:.7rem}.hero .btn{font-size:.88rem}.head .btn{padding-inline:.75rem}.meta{gap:.35rem .5rem}.meta span{padding-left:.5rem}
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}*{transition:none!important}
@@ -453,19 +453,61 @@ dialog::backdrop{background:#12110fed}
   .panel-links + .by{margin-top:.25rem}
 }
 
-/* Matita di Dubbio. Il testo di Elio rimane leggibile anche sotto al tratto. */
-@font-face{font-family:Caveat;src:url(font/caveat/Caveat-Bold.woff) format('woff');font-weight:700;font-display:swap}
+/* Matita di Dubbio. Lo spazio della sola nota scelta è predisposto prima della lettura. */
+@font-face{font-family:Caveat;src:url(font/caveat/Caveat-Bold.woff) format('woff');font-weight:700;font-display:optional}
 #elio .speaker a{padding-block:.65rem}
 .prose .postilla{display:none}
 @media screen {
-  .prose .annotato{position:relative;white-space:nowrap}
+  .prose .a-margine{position:relative;white-space:nowrap}
+  .prose .a-margine~.postilla{display:block;visibility:hidden;width:fit-content;max-width:94%;margin:.12em .45em 0 auto;font:700 clamp(1.27rem,1.85vw,1.59rem)/1.14 Caveat,cursive;letter-spacing:0;color:#b52b1d;text-align:right;text-wrap:balance;overflow-wrap:anywhere;transform:rotate(-2.3deg);user-select:none}
+  .prose .annotato~.postilla{visibility:visible}
   .prose .annotato:after{content:"";position:absolute;pointer-events:none;inset:auto -.14em -.16em;height:.36em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 9' preserveAspectRatio='none'%3E%3Cpath d='M2 7Q46 1 98 3' fill='none' stroke='%23bd2b20' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
   .prose .annotato[data-segno=taglio]:after{bottom:.44em;transform:rotate(-9deg)}
   .prose .annotato[data-segno=cerchio]:after{inset:-.12em -.27em -.12em;height:auto;background:none;border:2px solid #bd2b20;border-radius:48% 58% 43% 52% / 53% 43% 52% 50%;transform:rotate(-6deg)}
-  .prose .annotato~.postilla{display:inline-block;margin-inline:.72em .12em;max-width:92%;font:700 clamp(1.27rem,1.85vw,1.59rem)/1.05 Caveat,cursive;letter-spacing:0;color:#b52b1d;transform:rotate(-3deg);text-wrap:balance;user-select:none}
 }
 @media screen and (prefers-reduced-motion:no-preference){
   .prose .annotato:after,.prose .annotato~.postilla{animation:inchiostro .36s ease-out both}
   .prose .annotato~.postilla{animation-delay:.32s;animation-duration:.72s}
   @keyframes inchiostro{from{clip-path:inset(-20% 105% -20% -15%)}to{clip-path:inset(-20% -15%)}}
+}
+
+/* Dal racconto alla puntata successiva. */
+.after-story{padding-top:1.7rem;border-top:1px solid var(--line)}
+.continue{flex:1 1 18rem;max-width:35rem}
+.continue em{display:block;text-wrap:pretty}
+.story .subtitle{font-size:clamp(1.04rem,1.43vw,1.22rem);line-height:1.45;text-wrap:pretty}
+@media(min-width:791px){.story .choice{display:none}.story .subtitle{margin-bottom:2.25rem}}
+@media(max-width:790px){.story .choice{margin:-.4rem 0 1.7rem}.after-story{gap:.8rem}}
+.quote-head{display:flex;align-items:baseline;justify-content:space-between;gap:.85rem 1.75rem;flex-wrap:wrap;margin:0 0 2rem}
+.quote-head .line,.raccolta .head>.line{color:var(--red);padding:.65rem 0}
+.panels article{min-width:0;scroll-margin-top:2rem}
+.panels img{width:100%;aspect-ratio:4/5}
+.panels a{display:block}
+.panels span{line-height:1.42;text-wrap:pretty}
+.panels .link{font-size:.96rem}
+.raccolta main{padding-block:var(--gap)}
+.raccolta main h1{font-size:clamp(3.2rem,7vw,6.7rem);line-height:1}
+.raccolta .deck{max-width:35em;text-wrap:balance}
+.raccolta section{margin-top:clamp(2.75rem,5vw,4.5rem);border-top:1px solid var(--line);padding-top:1.7rem}
+.raccolta .eyebrow{margin-bottom:1.7rem;font-family:DM,sans-serif;line-height:1.5;text-wrap:pretty}
+@media(min-width:791px){
+  .quotes.count-1{display:grid;grid-template-columns:1.28fr 1fr;gap:clamp(2.2rem,7.2vw,7.25rem);align-items:center}
+  .count-1 .quote-head{display:block;margin-bottom:0}
+  .count-1 .line{margin-top:1.35rem}
+  .quotes.count-1 .panels{grid-template-columns:minmax(0,24rem);justify-content:center}
+  .quotes.count-2 .panels{grid-template-columns:repeat(2,minmax(0,1fr));max-width:54rem;margin-inline:auto}
+}
+@media(max-width:790px){
+  .quote-head{margin-bottom:1.35rem;gap:.45rem}
+  .quote-head h2{width:100%}
+  .raccolta .head .line{max-width:7.3rem}
+  .raccolta main h1{max-width:8em}
+  .raccolta .deck{margin-inline:0}
+  .panels{row-gap:2.25rem}
+}
+.end{justify-content:safe center;padding:.7rem .4rem;text-align:center}
+.end>*{flex-shrink:0}
+.end .after-credits{margin:0 auto 1rem;width:90%;max-width:17em;font:700 clamp(1.18rem,2.7dvh,1.65rem)/1.25 var(--title);letter-spacing:-.02em;text-wrap:balance}
+@media(max-height:540px){
+  .end{gap:.2rem}.end .after-credits{font-size:1.08rem;margin-bottom:.25rem}.end a{padding-block:.47rem}
 }

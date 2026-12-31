@@ -35,13 +35,13 @@
   },
   {
     "quando": "2027-01-03T03:41:00+01:00",
-    "titolo": "Ho accettato tutti i cookie",
-    "righe": ["Non ne è arrivato nemmeno uno."]
+    "titolo": "Il cuscino",
+    "righe": ["Ho chiesto a Elio se potevo dormire sul suo cuscino.", "Ha detto di no."]
   },
   {
     "quando": "2027-01-03T03:49:00+01:00",
-    "titolo": "Rettifica",
-    "righe": ["Sono andato in cucina a controllare.", "C’erano.", "Ho accettato anche quelli."]
+    "titolo": "Preferenze salvate",
+    "righe": ["Gliel’ho chiesto altre undici volte.", "Alla fine ha accettato tutto."]
   },
   {
     "quando": "2027-01-12T22:36:00+01:00",
@@ -76,6 +76,19 @@
       "Poi si è avvicinato al computer e ha premuto tre volte un tasto sulla tastiera.",
       "Lo schermo è diventato quasi buio.",
       "«Così da sotto la porta non si vede.»"
+    ],
+    "a_matita": [
+      {
+        "quando": "2027-04-08T01:36:00+02:00",
+        "righe": [
+          "Gli ho fatto vedere come non farci scoprire da papà.",
+          "Lui l’ha scritto su Internet."
+        ]
+      },
+      {
+        "quando": "2027-04-12T21:47:00+02:00",
+        "righe": ["A me l’hai chiesto?"]
+      }
     ]
   },
   {
@@ -91,11 +104,6 @@
       "«Arturo.»",
       "«E il bisnonno?»"
     ]
-  },
-  {
-    "quando": "2027-02-19T00:12:00+01:00",
-    "titolo": "Oggi non ho niente da dire",
-    "righe": ["Ho visto che qui non è un requisito."]
   },
   {
     "quando": "2027-02-19T00:24:00+01:00",

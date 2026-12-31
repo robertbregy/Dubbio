@@ -23,7 +23,7 @@ Dopo l’ultimo fotogramma della storia, inserire 24 fotogrammi di nero e silenz
 
 ## Puntate e capitoli
 
-Ogni uscita è una puntata e mantiene il proprio numero nella serie. Il campo `titolo_racconto` contiene il titolo del racconto di Elio per il sottotitolo del sito e l’indice del libro.
+Ogni uscita è una puntata e mantiene il proprio numero nella serie. Il titolo della puntata in `apertura` resta lo stesso sulla copertina, nel sito, nel libro, nell’indice e nei segnalibri del PDF. Il titolo letterario di Elio, `titolo_racconto`, lo accompagna come sottotitolo. Il campo `invito` apre la scena in copertina e nelle condivisioni senza anticipare la battuta. Le pagine del libro mantengono il corpo a 14 punti. Se il racconto ha bisogno di più spazio, il finale resta a sinistra della striscia.
 
 Un capitolo raccoglie le puntate che trattano uno stesso tema. In `puntate.json`, lasciare `capitoli` vuoto finché si desidera un archivio cronologico. Per attivare un capitolo, inserire un oggetto con `titolo` e `puntate`, indicando in quest’ultimo campo la lista degli identificativi. L’archivio del sito raggruppa le puntate in ordine di pubblicazione all’interno di ciascun capitolo. Le puntate senza capitolo restano visibili. La numerazione, i collegamenti tra una puntata e la successiva e l’ordine del libro seguono sempre la cronologia generale.
 
@@ -36,9 +36,22 @@ Un capitolo raccoglie le puntate che trattano uno stesso tema. In `puntate.json`
 
 ### Note di Dubbio e vignette
 
-Il campo facoltativo `nota_corto` in `puntate.json` contiene le parole di Dubbio senza caporali. La nota compare dopo l’ultima frase di Elio, accanto al collegamento al corto. Il pulsante «Condividi il racconto» punta sempre all’inizio del testo nella pagina permanente della puntata.
+Il campo facoltativo `nota_corto` in `puntate.json` contiene le parole di Dubbio senza caporali. La nota compare dopo l’ultima frase di Elio, accanto al collegamento al corto. Per un commento da far leggere solo dopo la visione, usare `dopo_corto`. Il collegamento al video rimane disponibile anche quando il gatto tace. Il pulsante «Condividi il racconto» punta sempre all’inizio del testo nella pagina permanente della puntata.
 
 Per aggiungere una vignetta, salvare il JPEG originale di 720 × 900 pixel senza firma in `grafica/battuta-N.jpg` e usare lo stesso numero nella voce `dubbi`. Prima della compilazione eseguire `sh grafica/firma.sh` con ImageMagick 7. Il comando applica la firma di Robert Bregy in basso a destra alle copie distribuite in `dist/media/`. Ogni esecuzione riparte dagli originali. Le anteprime social usano gli originali perché riportano già il nome dell’autore.
+
+Ogni vignetta mantiene un identificativo unico in tutta la raccolta. Il sito verifica gli indirizzi prima di generare le pagine. In `scene` descrivere la scena per chi usa un lettore di schermo. Per il ritaglio delle anteprime, `tagli_anteprime` accetta il margine superiore in pixel e la posizione orizzontale da 0 a 1. Verificare che la coda della nuvoletta rimanga fuori dall’inquadratura. La pagina iniziale mostra al massimo tre vignette, ogni puntata mostra le sue e [I dubbi di Dubbio](https://robertbregy.github.io/Dubbio/vignette.html) le raccoglie per capitolo.
+
+## Verifiche prima della pubblicazione
+
+```sh
+python3 build.py &&
+python3 -B tests/QA_sito.py &&
+python3 -B tests/QA_libro.py &&
+node tests/QA_lettura.cjs &&
+node tests/QA_rarita.cjs &&
+node tests/QA_notte.cjs
+```
 
 ## Pubblicare
 
@@ -60,8 +73,10 @@ A ogni aggiornamento del sito, aggiornare anche «Secondo Dubbio». Aggiungere u
 
 Il taccuino del gatto si raggiunge dal nome del narratore sotto il ritratto di Elio. Rimane fuori dai menu, dal PDF e dalle anteprime social. La richiesta di esclusione dai motori di ricerca non rende privati i file.
 
-Aggiungere gli appunti in ordine cronologico in `taccuino.json`. Usare un orario ISO con l’offset svizzero della data scelta. I fogli iniziali sono leggibili anche senza script. Per le date successive al debutto il browser mostra le voci già scritte al caricamento e al ritorno sulla pagina, in base all’orologio del dispositivo. Le voci future sono visibili nel sorgente. Non inserire bozze riservate. Le notti più recenti sono in alto e le note della stessa data si leggono in ordine di scrittura.
+Aggiungere gli appunti in ordine cronologico in `taccuino.json`. Usare un orario ISO con l’offset svizzero della data scelta. I fogli iniziali sono leggibili anche senza script. Per le date successive al debutto il browser mostra le voci già scritte al caricamento, durante la lettura e al ritorno sulla pagina, in base all’orologio del dispositivo. Le voci future sono visibili nel sorgente. Non inserire bozze riservate. Le notti più recenti sono in alto e le note della stessa data si leggono in ordine di scrittura.
 
 `margini.json` associa una postilla a una frase di Elio e al tratto esatto da segnare. Scegliere `linea`, `cerchio` o `taglio`. Se la frase cambia o ricorre due volte, la compilazione lo segnala. Al primo accesso la matita resta ferma. A ogni ritorno idoneo ha una possibilità su cento di intervenire, in alternativa ai gesti del gatto. Il lettore deve fermarsi sulla frase scelta. Dopo un segno passano da 21 a 45 giorni prima che la matita possa riapparire sullo stesso browser. Nessun tracciamento esterno. I test locali si eseguono con `node tests/QA_rarita.cjs` e `node tests/QA_notte.cjs`.
 
-Per il tratto a mano si usa un sottoinsieme latino di Caveat Bold, distribuito con la licenza OFL in `dist/font/caveat/`.
+Per il tratto a mano si usano due pesi di Caveat, distribuiti con la licenza OFL in `dist/font/caveat/`.
+
+Nel taccuino, `a_matita` raccoglie le aggiunte successive di un’altra mano in fondo a un singolo appunto. Ogni aggiunta ha un proprio `quando` con fuso svizzero e una lista di `righe`. La data può essere molto posteriore a quella del foglio. Le note di questa seconda mano restano lì. Solo le incursioni di Dubbio nei racconti di Elio dipendono dal caso.

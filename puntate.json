@@ -3,6 +3,7 @@
   "titolo": "Le avventure di Dubbio",
   "sottotitolo": "Il gatto nero che ti attraversa lo schermo.",
   "autore": "Robert Bregy",
+  "tagli_anteprime": {"minorenne": [266, 0.24], "la-nonna": [321, 0.43]},
   "capitoli": [
     {
       "titolo": "Genitori, figli e altri dispositivi",
@@ -12,12 +13,17 @@
   "puntate": [
     {
       "id": "natale",
+      "scene": {
+        "la-nonna": "Dubbio, col berretto di Natale, guarda Elio di traverso.",
+        "il-permesso": "Il bambino inquadra Dubbio con il telefono. Il gatto alza la zampa."
+      },
       "in_evidenza": 1,
       "numero": 0,
       "data": "26 dicembre 2026",
       "titolo": "Le altre sedici",
       "tema": "Gli auguri di Natale",
       "domanda": "«E la nonna a chi la manda?»",
+      "invito": "Ho fatto diciassette foto a mio figlio. Ho scelto quella con gli occhi chiusi.",
       "illustrazione": "media/dubbio.jpg",
       "fumetto": "media/nonna.jpg",
       "descrizione": "Il papà dice «L’ho mandata solo alla nonna». La nonna esclama «Oh, che bello il mio nipote! Lo mando a tutti i miei contatti!». Dubbio commenta «Anche l’idraulico della nonna lo trova bellissimo».",
@@ -118,12 +124,14 @@
     },
     {
       "id": "verifica-eta",
+      "scene": {"minorenne": "Sul telefono compare «Verifica la tua età». Dubbio trattiene il portafoglio che Elio sta per aprire."},
       "in_evidenza": 5,
       "numero": 1,
       "data": "29 dicembre 2026",
       "titolo": "Gli auguri",
       "tema": "Verifica la tua età",
       "domanda": "«Scusa, Elio, non era tuo figlio il minorenne?»",
+      "invito": "Mio figlio voleva iscriversi. Io cercavo il portafoglio.",
       "illustrazione": "media/quiz.jpg",
       "fumetto": "media/risposta-aperta.jpg",
       "descrizione": "A tavola il figlio chiede «Papà, tu alla mia età l’avresti rispettato il divieto?». Elio si volta verso Dubbio. «Posso scegliere fra tre risposte?» Accanto al coltello c’è il telefono di Elio. Il gatto risponde «No, Elio. Questa è a risposta aperta».",
@@ -173,7 +181,7 @@
       "etichetta": "Genitori e figli",
       "alt": "Dubbio mostra un telefono con un lucchetto sullo schermo. L’altra zampa è sulla tastiera di un vecchio computer.",
       "durata": "1:12",
-      "nota_corto": "Avevamo detto di tagliare la scena del rigatone.",
+      "dopo_corto": "Avevamo detto di tagliare la scena del rigatone.",
       "trascrizione": "media/eta.txt",
       "titolo_racconto": "Il quiz del nonno",
       "citazione": "Il sistema di controllo che temevo di più era in cucina a leggere il giornale.",

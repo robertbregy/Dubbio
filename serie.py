@@ -1,4 +1,27 @@
 """Numerazione della serie e indice tematico facoltativo."""
+import re
+
+
+def verifica_indirizzi(puntate):
+    """Una sola pagina per indirizzo. Fallire prima di scrivere qualsiasi file."""
+    pagine = {'index', 'secondo-dubbio', 'vignette'}
+    numeri = set()
+    def riserva(nome):
+        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', nome) or nome in pagine:
+            raise ValueError(f'Indirizzo non valido o già assegnato: {nome}.html')
+        pagine.add(nome)
+    for p in puntate:
+        riserva(p['id'])
+        numero = str(p['numero'])
+        if numero in numeri:
+            raise ValueError(f'Numero di puntata duplicato: {numero}')
+        numeri.add(numero)
+        if p.get('video'):
+            riserva('corto-' + p['id'])
+        for slug, battuta, frame in p.get('dubbi', []):
+            riserva('dubbio-' + slug)
+            if not battuta.strip() or not str(frame).isdecimal():
+                raise ValueError(f'Vignetta incompleta: {slug}')
 
 
 def puntata(ep):

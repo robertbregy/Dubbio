@@ -46,6 +46,16 @@ def pagina(appunto, quando):
         righe += f'<p class="matita">{e(appunto["matita"])}</p>'
     if not righe:
         raise ValueError(f'Appunto vuoto del {giorno}')
+    # Un'altra mano può tornare, anche mesi dopo, su una pagina già scritta.
+    ultima = quando
+    for aggiunta in appunto.get('a_matita', []):
+        data = datetime.fromisoformat(aggiunta['quando'])
+        if data.tzinfo is None or data <= ultima or not aggiunta['righe']:
+            raise ValueError(f'Postilla fuori sequenza o vuota per {giorno}')
+        ultima = data
+        testo = '<br>'.join(e(t) for t in aggiunta['righe'])
+        righe += (f'<template data-dal="{data.astimezone(zona).isoformat()}">'
+                  f'<p class="quaderno" role="note" aria-label="Una grafia diversa">{testo}</p></template>')
     return f'''<article>
 <time datetime="{date.isoformat()}">{giorno}<span>{ora}</span></time>
 <div>{titolo}{righe}</div>

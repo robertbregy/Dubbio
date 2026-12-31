@@ -4,7 +4,8 @@ from html import escape as e
 import json, re, sys, subprocess, math
 from functools import lru_cache
 from hashlib import sha256
-from serie import indice, puntata
+from serie import indice, puntata, verifica_indirizzi
+from libro import Libro
 import notturno
 
 root = Path(__file__).resolve().parent
@@ -12,11 +13,11 @@ dist = root/'dist'
 site = 'https://robertbregy.github.io/Dubbio/'
 data = json.loads((root/'puntate.json').read_text(encoding='utf8'))
 eps = data['puntate']
+verifica_indirizzi(eps)
 gruppi = indice(data)
 graffi = notturno.margini(eps)
-assert len(set(p['id'] for p in eps)) == len(eps)
 for p in eps:
-    assert re.fullmatch(r'[a-z0-9-]+',p['id']) and p['id'] != "index" and p['link'].startswith('https://')
+    assert p['link'].startswith('https://')
     if 'in_evidenza' in p:
         assert 1 <= p['in_evidenza'] <= len(p['lettori'])
     for k in ('illustrazione','fumetto','video','trascrizione','manifesto'):
@@ -27,12 +28,15 @@ def preview(p, side):
     prefix = '' if p['id']=='natale' else p['id']+'-'
     return f'media/{prefix}{side}'
 
+libro = Libro(root)
+pagine = libro.pagine
 if '--solo-web' not in sys.argv:
     from anteprime import genera
     genera(dist,data)
-    subprocess.run([sys.executable,str(root/'libro.py'),str(root)],check=True)
-    for n,p in enumerate(eps,1):
-        for side,page in [('sinistra',n*2),('destra',n*2+1)]:
+    libro.generate()
+    for p in eps:
+        destra = pagine[p['id']][1]
+        for side,page in [('sinistra',destra-1),('destra',destra)]:
             subprocess.run(['pdftoppm','-f',str(page),'-l',str(page),'-singlefile','-scale-to','1050','-jpeg','-jpegopt','quality=89',str(dist/'Dubbio.pdf'),str(dist/preview(p,side))],check=True)
 
 icons={
@@ -60,22 +64,25 @@ def resource(file):
     version=sha256((dist/file).read_bytes()).hexdigest()[:10]
     return f'{e(file)}?v={version}'
 
+def dopo_corto(p):
+    return f' data-after="«{e(p["dopo_corto"])}»"' if p.get('dopo_corto') else ''
+
 def film(p,style='hot',page_link=False):
     if not p.get('video'): return ''
     txt=resource(p['trascrizione']) if p.get('trascrizione') else ''
     video=resource(p['video'])
     href=f'corto-{p["id"]}.html' if page_link else video
-    return f'<a class="btn {style}" data-film="{video}" data-next="{successor(p)}" data-slug="{p["id"]}" href="{href}" data-txt="{txt}" data-title="{title(p)}" aria-label="Guarda il corto · {title(p)} · {e(p["durata"])}">{icon("play")}Guarda il corto <span>{e(p["durata"])}</span></a>'
+    return f'<a class="btn {style}" data-film="{video}" data-next="{successor(p)}" data-slug="{p["id"]}" href="{href}" data-txt="{txt}" data-title="{title(p)}"{dopo_corto(p)} aria-label="Guarda il corto · {title(p)} · {e(p["durata"])}">{icon("play")}Guarda il corto <span>{e(p["durata"])}</span></a>'
 
 def viewer():
     return f'''<dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><button class="clipshare link" hidden>{icon('condividi')}Condividi il corto</button><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a><span role="status" class="feedback"></span></dialog>'''
 
 def story_end(p):
-    note=watch=''
+    note=''
+    watch=film(p,'read',page_link=True)
     if p.get('nota_corto') and p.get('video'):
         note=f'''<div class="cat-note"><img src="gatto.svg" width="45" height="39" alt="Dubbio">
 <p>«{e(p['nota_corto'])}»</p></div>'''
-        watch=film(p,'read',page_link=True)
     return f'''<div class="story-end">{note}<div class="actions">{watch}
 <button type="button" hidden class="link story-share" data-send="{p['id']}.html#testo" data-caption="{title(p)} · Un racconto di {e(data['autore'])}">{icon('condividi')}Condividi il racconto</button></div></div>'''
 
@@ -86,7 +93,7 @@ def social(p, page=None, caption=None, detail=None, poster=None):
     url = f'{site}{p["id"]}.html'
     image = site + resource(f'media/anteprima-{p["id"]}.jpg')
     heading = title(p) + ' · Le avventure di Dubbio'
-    description = e(p['domanda']) + ' ' + e(data['sottotitolo'])
+    description = e(p.get('invito', p['domanda'])) + ' ' + e(data['sottotitolo'])
     alt = title(p) + ' ' + e(p['alt'])
     if page:
         url=site+page
@@ -148,7 +155,7 @@ def conversation(p):
         selected=' open' if n==p.get('in_evidenza') else ''
         return f'''<details id="scambio-{n}"{selected}><summary>{e(topic)}</summary>
         <p>{e(opening)}</p><div class="answer"><b>Robert</b>{paragraphs}</div>
-        <button type="button" class="link share" hidden>{icon('condividi')}Condividi lo scambio</button></details>'''
+        <button type="button" class="link share" aria-label="Condividi lo scambio · {e(topic)}" hidden>{icon('condividi')}Condividi lo scambio</button></details>'''
     rows=list(enumerate(p['lettori'],1))
     if p.get('in_evidenza'):
         rows.insert(0,rows.pop(p['in_evidenza']-1))
@@ -165,16 +172,19 @@ def conversation(p):
     <b>Elio</b><p>«{e(notes['replica'])}»</p>
     <b>Dubbio</b><p>«{e(notes['finale'])}»</p></div></div></div>'''
 
+def marchio():
+    return '<a class="logo" href="index.html" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le<span class="ink" aria-hidden="true"><svg viewBox="0 0 50 27" class="hand"><path pathLength="1" d="M15 14C11 8 1 19 4 24C7 29 17 14 21 2C18 10 11 26 17 24Q21 23 27 12C20 28 27 28 38 10C37 16 46 20 39 24Q35 26 32 22Q37 24 47 16"/><path pathLength="1" d="M29 6l.5-1"/></svg><svg viewBox="0 0 12 10" class="insert"><path pathLength="1" d="M1 9L6 1L11 8"/></svg></span> avventure di</small> Dubbio<span class="red">.</span></span></a>'
+
 def build(p, mode="", quote=None):
-    logo='<a class="logo" href="index.html" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le<span class="ink" aria-hidden="true"><svg viewBox="0 0 50 27" class="hand"><path pathLength="1" d="M15 14C11 8 1 19 4 24C7 29 17 14 21 2C18 10 11 26 17 24Q21 23 27 12C20 28 27 28 38 10C37 16 46 20 39 24Q35 26 32 22Q37 24 47 16"/><path pathLength="1" d="M29 6l.5-1"/></svg><svg viewBox="0 0 12 10" class="insert"><path pathLength="1" d="M1 9L6 1L11 8"/></svg></span> avventure di</small> Dubbio<span class="red">.</span></span></a>'
+    logo=marchio()
     opening=text(p['apertura']).replace('\n','<br>')
     reader=conversation(p)
     author=e(data['autore'])
-    question=e(p['domanda'])
+    question=e(p.get('invito',p['domanda']))
     story=[]
     for i,t in enumerate(p['testo']):
         if t==p.get('domanda_post',p['domanda']):
-            story.append(f'<div class="pull"><blockquote>{text(t)}</blockquote><button class="link share" hidden>{icon("condividi")}Condividi la domanda</button></div>')
+            story.append(f'<div class="pull"><blockquote>{text(t)}</blockquote><button class="link share" aria-label="Condividi la domanda · {e(t)}" hidden>{icon("condividi")}Condividi la domanda</button></div>')
         else: story.append('<p>'+e(t)+'</p>')
         if i==2 and p.get('manifesto'):
             story.append(f'<a class="link" data-image href="{e(p["manifesto"])}" data-info="{e(p.get("didascalia",p["tema"]))}">{icon("foto")}{e(p.get("pulsante","Guarda la copertina"))}</a>')
@@ -193,14 +203,17 @@ def build(p, mode="", quote=None):
     if pos+1 < len(eps):
         following=eps[pos+1]
         next_episode=f'<a class="continue" href="{following["id"]}.html#testo"><span>Continua con la {puntata(following).lower()}</span><b>{title(following)} <span aria-hidden="true">→</span></b><em>{e(following.get("anticipazione",""))}</em></a>'
+    elif pos:
+        previous=eps[pos-1]
+        next_episode=f'<a class="continue" href="{previous["id"]}.html#testo"><span>Leggi la {puntata(previous).lower()}</span><b>{title(previous)} <span aria-hidden="true">→</span></b></a>'
     start=f'<span>È la prima volta che incontri Dubbio? </span><a class="line" href="{eps[0]["id"]}.html#testo">Comincia dall’inizio →</a>' if pos else ''
-    page=2*(eps.index(p)+1)
+    page=pagine[p['id']][0]
     pub=e(p['data'])
     prose=''.join(f'<p id="riga-{n}">{graffi.get((p["id"], t), e(t))}</p>'
                   for n,t in enumerate(p.get('racconto',[]),1))
     if prose:
         prose=f'<div class="copy prose">{prose}</div>'
-        selection=f'<div class="choice"><a href="#originale" class="line" data-open="originale">Dopo la storia</a><a href="#striscia" class="line">La striscia</a></div>'
+        selection='<div class="choice"><a href="#striscia" class="line">La striscia ↓</a></div>'
         left=f'<details id="originale"><summary>Dopo la storia</summary><h3>{e(p["titolo"])}</h3><div class="copy">{left}</div></details>'
     else:
         selection=''
@@ -221,7 +234,7 @@ def build(p, mode="", quote=None):
 <header><div class="wrap head">{logo}
 <a class="mobile-index" href="#puntate">Puntate</a>
 <button id="toggle" aria-expanded="false" aria-controls="voci" aria-label="Menu">{icon("menu")}{icon("chiudi")}</button>
-<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#puntate">Puntate</a><a href="#dubbi">I dubbi di Dubbio</a><a href="#chi">I personaggi</a><a href="#libro">Il libro</a>{external(p['link'],'Discutiamone su LinkedIn ↗')}</nav>
+<nav aria-label="Sezioni" id="voci"><a href="#testo">Il racconto</a><a href="#lettori">I vostri dubbi</a><a href="#puntate">Puntate</a><a href="vignette.html">I dubbi di Dubbio</a><a href="#chi">I personaggi</a><a href="#libro">Il libro</a>{external(p['link'],'Discutiamone su LinkedIn ↗')}</nav>
 <a href="#libro" class="btn outline">{icon("leggi")}Il libro</a></div>
 <div class="wrap intro"><p>Un papà, suo figlio e un gatto nero seduto sul tasto Invio.</p><nav aria-label="Discussione">{external(p['link'],'Discutiamone su LinkedIn')}</nav></div></header>
 <main>
@@ -237,7 +250,7 @@ def build(p, mode="", quote=None):
 <article>
 <div class="meta"><b>{author}</b> <span>{pub}</span><span>{minutes} min di lettura</span></div>
 <h2>{text(' '.join(p['apertura'].split()))}</h2>
-<p class="subtitle">{e(p["titolo_racconto"])} · Racconta Elio</p>
+<p class="subtitle">{puntata(p)} · {e(p["titolo_racconto"])} · Racconta Elio</p>
 {selection}{prose}{story_end(p) if prose else ''}{left}</article>
 <aside id="striscia">
 <div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
@@ -251,7 +264,7 @@ def build(p, mode="", quote=None):
 <p>Ho rielaborato alcuni dei nostri scambi su LinkedIn, senza riportare i nomi.</p>
 </div>{reader}
 <div class="join">{external(p['link'],'Partecipa alla discussione su LinkedIn ↗')}</div></section>
-{gallery()}
+{gallery(p,home)}
 <section class="wrap archive" id="puntate"><h2>Tutte le puntate<span class="red">.</span></h2>
 {extra}</section>
 <section class="dark" id="libro"><div class="wrap duo">
@@ -304,18 +317,57 @@ def panel_url(frame):
     return resource(f'media/battuta-{frame}.jpg')
 
 def quote_url(slug, line, frame):
-    version = sha256((panel_url(frame) + line).encode()).hexdigest()[:10]
+    taglio = data.get('tagli_anteprime',{}).get(slug, '')
+    version = sha256((panel_url(frame) + line + str(taglio)).encode()).hexdigest()[:10]
     return f'dubbio-{slug}.html?v={version}'
 
-def gallery():
-    cards=[]
-    for ep in reversed(eps):
-        for slug,line,frame in ep.get('dubbi',[]):
-            link=quote_url(slug,line,frame)
-            cards.append(f'''<article><a href="{link}"><img loading="lazy" width="720" height="900" src="{panel_url(frame)}" alt="«{e(line)}»"><span>{puntata(ep)} · {title(ep)}</span></a>
-<button class="link" hidden data-send="{link}" data-caption="«{e(line)}»">{icon("condividi")}Condividi la battuta</button></article>''')
-    return f'''<section class="wrap quotes" id="dubbi"><h2>I dubbi di Dubbio<span class="red">.</span></h2>
-<p>«Posso dire la mia?»</p><div class="panels">{''.join(cards)}</div></section>'''
+def vignette(episodi):
+    for ep in reversed(episodi):
+        for item in ep.get('dubbi', []):
+            yield ep, item
+
+
+def scheda(ep, item, raccolta=False):
+    slug,line,frame=item
+    link=quote_url(slug,line,frame)
+    caption='«'+e(line)+'»'
+    source=f' id="vignetta-{slug}"' if raccolta else ''
+    descrizione=ep.get('scene',{}).get(slug,'')
+    alt=e(descrizione)+' '+caption if descrizione else caption
+    return f'''<article{source}><a href="{link}"><img loading="lazy" width="720" height="900" src="{panel_url(frame)}" alt="{alt}"><span>{puntata(ep)} · {title(ep)}</span></a>
+<button class="link" hidden data-send="{link}" data-caption="{caption}" aria-label="Condividi la battuta · {puntata(ep)} · {caption}">{icon("condividi")}Condividi la battuta</button></article>'''
+
+
+def gallery(p,home):
+    from itertools import islice
+    rows = list(islice(vignette(eps),3)) if home else list(vignette([p]))
+    cards = ''.join(scheda(ep,item) for ep,item in rows)
+    area = f'<div class="panels">{cards}</div>' if cards else ''
+    return f'''<section class="wrap quotes count-{min(len(rows),3)}" id="dubbi">
+<div class="quote-head"><h2>I dubbi di Dubbio<span class="red">.</span></h2>
+<a class="line" href="vignette.html">Tutte le vignette →</a></div>{area}</section>'''
+
+
+def raccolta():
+    sezioni=[]
+    for intestazione,episodi in reversed(gruppi):
+        cards=''.join(scheda(ep,item,True) for ep,item in vignette(episodi))
+        if not cards: continue
+        label=f'<h2 class="eyebrow">{e(intestazione)}</h2>' if intestazione else ''
+        sezioni.append(f'<section>{label}<div class="panels">{cards}</div></section>')
+    heading='I dubbi di Dubbio'
+    cover=resource('media/raccolta.jpg') if (dist/'media/raccolta.jpg').exists() else None
+    meta=social(eps[-1], 'vignette.html', heading, 'Tutte le vignette di Robert Bregy, raccolte per capitolo.',cover)
+    return f'''<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{heading} · Vignette di {e(data['autore'])}</title>{meta}
+<link rel="icon" href="gatto.svg"><link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('corti.js')}"></script></head>
+<body class="single raccolta" id="inizio"><header class="wrap head">{marchio()}<a class="line" href="index.html#puntate">Tutte le puntate</a></header>
+<main class="wrap"><h1>{heading}<span class="red">.</span></h1>
+<p class="deck">«Elio dice che le ho tolte dal contesto. Era lui, il contesto.»</p>
+{''.join(sezioni)}</main>
+<footer class="wrap">{marchio()}<span>Una rubrica di {e(data['autore'])}</span><a href="#inizio">Torna in alto</a></footer>
+<span id="notice" role="status"></span></body></html>'''
 
 def quote_preview(slug,line,frame):
     name=f'media/dubbio-{slug}.jpg'
@@ -323,7 +375,10 @@ def quote_preview(slug,line,frame):
     # L'anteprima ha già il nome dell'autore a sinistra.
     source=root/f'grafica/battuta-{frame}.jpg'
     if not source.is_file(): source=dist/f'media/battuta-{frame}.jpg'
-    crop=ImageOps.fit(Image.open(source).crop((0,214,720,900)),(520,630),centering=(.5,.5))
+    # La finestra a destra esclude il fumetto e conserva la scritta del telefono.
+    top,focus = data.get('tagli_anteprime',{}).get(slug, (214,.5))
+    with Image.open(source) as originale:
+        crop=ImageOps.fit(originale.crop((0,top,720,900)),(520,630),centering=(focus,.5))
     canvas.paste(crop,(680,0))
     pen=ImageDraw.Draw(canvas)
     font=lambda size:ImageFont.truetype(str(dist/'font/fraunces/Fraunces_700Bold.ttf'),size)
@@ -350,7 +405,9 @@ def standalone(p,logo,quote,minutes):
         page=quote_url(*quote)
         caption='«'+line+'»'
         meta=social(p,page,caption,'I dubbi di Dubbio · '+' '.join(p['apertura'].split()),quote_preview(*quote))
-        body=f'''<img class="panel" width="720" height="900" src="{panel_url(frame)}" alt="{e(caption)}">'''
+        scene=p.get('scene',{}).get(key,'')
+        alt=(e(scene)+' '+e(caption)).strip()
+        body=f'''<img class="panel" width="720" height="900" src="{panel_url(frame)}" alt="{alt}">'''
         extras=f'<a class="line" download="Dubbio-{key}.jpg" href="{panel_url(frame)}">Salva la vignetta</a>'
         back='I dubbi di Dubbio'
         actions=f'''<div class="routes">
@@ -361,11 +418,12 @@ def standalone(p,logo,quote,minutes):
     else:
         page=f'corto-{slug}.html'
         caption='Il corto · '+ ' '.join(p['apertura'].split())
-        meta=social(p,page,caption,p['durata']+' · '+p['domanda'])
-        body=f'''<div class="screen"><video aria-label="{title(p)}" controls playsinline preload="metadata" poster="{webp(p['illustrazione'],720)}" src="{resource(p['video'])}"></video></div>'''
+        invito=p.get('invito',p['domanda'])
+        meta=social(p,page,caption,p['durata']+' · '+invito)
+        body=f'''<div class="screen"><video aria-label="{title(p)}"{dopo_corto(p)} controls playsinline preload="metadata" poster="{webp(p['illustrazione'],720)}" src="{resource(p['video'])}"></video></div>'''
         extras=f'<a class="line" href="{resource(p["trascrizione"])}">Trascrizione del corto</a>'
         back='Tutte le puntate'
-        actions=f'''<p>{e(p['domanda'])}</p>
+        actions=f'''<p>{e(invito)}</p>
 <div class="actions"><a class="btn hot" href="{slug}.html#testo">Leggi il racconto</a>
 <button hidden class="link" data-send="{page}" data-caption="{e(caption)}">{icon('condividi')}Condividi il corto</button></div>
 {extras}'''
@@ -373,7 +431,7 @@ def standalone(p,logo,quote,minutes):
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(caption)} · Dubbio</title>{meta}
 <link rel="icon" href="gatto.svg"><link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('corti.js')}"></script></head>
-<body class="single" data-story="{slug}" data-next="{successor(p)}"><header class="wrap head">{logo}<a class="line" href="index.html#{'dubbi' if quote else 'puntate'}">{back}</a></header>
+<body class="single" data-story="{slug}" data-next="{successor(p)}"><header class="wrap head">{logo}<a class="line" href="{'vignette.html#vignetta-'+key if quote else 'index.html#puntate'}">{back}</a></header>
 <main class="wrap solo">{body}<div><div class="eyebrow">{icon('zampa')}{puntata(p)}</div>
 <h1>{title(p)}</h1>{actions}
 <p class="by">Una rubrica di {e(data['autore'])}</p></div></main>
@@ -388,5 +446,6 @@ for p in eps:
     for row in p.get('dubbi',[]):
         (dist/f'dubbio-{row[0]}.html').write_text(build(p,'quote',row),encoding='utf8')
 (dist/'index.html').write_text(build(eps[-1],'home'),encoding='utf8')
+(dist/'vignette.html').write_text(raccolta(),encoding='utf8')
 notturno.genera(dist, resource)
 (dist/'.nojekyll').touch()
