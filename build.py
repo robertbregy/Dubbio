@@ -79,7 +79,7 @@ def social(p, page=None, caption=None, detail=None, poster=None):
         if poster:
             image=site+poster
             alt=e(caption)
-    return f'''<link rel="canonical" href="{url}">
+    return f'''<link rel="canonical" href="{url.partition('?')[0]}">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Le avventure di Dubbio">
@@ -269,26 +269,34 @@ def small(p):return webp(p['illustrazione'],320)
 def variants(p):
     return ', '.join(f"{webp(p['illustrazione'],w)} {w}w" for w in (720,1402))
 
+def panel_url(frame):
+    return resource(f'media/battuta-{frame}.jpg')
+
+def quote_url(slug, line, frame):
+    version = sha256((panel_url(frame) + line).encode()).hexdigest()[:10]
+    return f'dubbio-{slug}.html?v={version}'
+
 def gallery():
     cards=[]
     for ep in reversed(eps):
         for slug,line,frame in ep.get('dubbi',[]):
-            link=f'dubbio-{slug}.html'
-            cards.append(f'''<article><a href="{link}"><img loading="lazy" width="720" height="900" src="media/battuta-{frame}.jpg" alt="«{e(line)}»"><span>{label(ep)} · {title(ep)}</span></a>
+            link=quote_url(slug,line,frame)
+            cards.append(f'''<article><a href="{link}"><img loading="lazy" width="720" height="900" src="{panel_url(frame)}" alt="«{e(line)}»"><span>{label(ep)} · {title(ep)}</span></a>
 <button class="link" hidden data-send="{link}" data-caption="«{e(line)}»">{icon("condividi")}Condividi la battuta</button></article>''')
     return f'''<section class="wrap quotes" id="dubbi"><h2>I dubbi di Dubbio<span class="red">.</span></h2>
 <p>«Posso dire la mia?»</p><div class="panels">{''.join(cards)}</div></section>'''
 
 def quote_preview(slug,line,frame):
     name=f'media/dubbio-{slug}.jpg'
-    if (dist/name).exists() and (dist/name).stat().st_mtime>(dist/f'media/battuta-{frame}.jpg').stat().st_mtime: return name
     canvas=Image.new('RGB',(1200,630),'#fcfbf8')
     crop=ImageOps.fit(Image.open(dist/f'media/battuta-{frame}.jpg').crop((0,214,720,900)),(520,630),centering=(.5,.5))
     canvas.paste(crop,(680,0))
     pen=ImageDraw.Draw(canvas)
     font=lambda size:ImageFont.truetype(str(dist/'font/fraunces/Fraunces_700Bold.ttf'),size)
     pen.text((54,60),'I dubbi di Dubbio',font=font(37),fill='#bf291c')
-    words=('«'+line+'»').split();rows=[''];face=font(60)
+    # Evita di separare l'articolo o l'ausiliare dalla parola successiva.
+    words=re.findall(r"(?:(?:il|lo|la|gli|i|le|l’hai) )?\S+", '«'+line+'»')
+    rows=[''];face=font(60)
     for word in words:
         test=(rows[-1]+' '+word).strip()
         if face.getlength(test)>575: rows.append(word)
@@ -296,7 +304,7 @@ def quote_preview(slug,line,frame):
     pen.multiline_text((50,298-36*len(rows)),'\n'.join(rows),font=face,fill='#171615',spacing=8)
     pen.text((54,535),data['autore'],font=font(28),fill='#5a554e')
     canvas.save(dist/name,quality=90,optimize=True)
-    return name
+    return resource(name)
 
 def successor(p):
     return next((q["id"] for q in eps[eps.index(p)+1:] if q.get("video")), "")
@@ -305,11 +313,11 @@ def standalone(p,logo,quote):
     slug=p['id']
     if quote:
         key,line,frame=quote
-        page=f'dubbio-{key}.html'
+        page=quote_url(*quote)
         caption='«'+line+'»'
-        meta=social(p,page,caption,'I dubbi di Dubbio · '+p['titolo'],quote_preview(*quote))
-        body=f'''<img class="panel" width="720" height="900" src="media/battuta-{frame}.jpg" alt="{e(caption)}">'''
-        extras=f'<a class="line" download="Dubbio-{key}.jpg" href="media/battuta-{frame}.jpg">Salva la vignetta</a>'
+        meta=social(p,page,caption,'I dubbi di Dubbio · '+' '.join(p['apertura'].split()),quote_preview(*quote))
+        body=f'''<img class="panel" width="720" height="900" src="{panel_url(frame)}" alt="{e(caption)}">'''
+        extras=f'<a class="line" download="Dubbio-{key}.jpg" href="{panel_url(frame)}">Salva la vignetta</a>'
         back='I dubbi di Dubbio'
     else:
         page=f'corto-{slug}.html'
