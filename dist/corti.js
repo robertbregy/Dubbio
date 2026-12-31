@@ -63,26 +63,109 @@
   const solo = document.querySelector('.screen video');
   if (solo) window.setupFilm(solo,document.body.dataset.story,document.body.dataset.next);
   const cat = document.querySelector('.farewell img');
-  if (!cat || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const logo = document.querySelector('header .logo img');
-  try {
-    const visits = Number(localStorage.getItem('dubbio:visits') || 0)+1;
-    localStorage.setItem('dubbio:visits',String(visits));
-    if (visits%3===0) logo.src = 'occhiolino.svg';
-  } catch {}
-  let elapsed=0;
-  const clock = setInterval(()=>{
-    if (document.hidden || dialog?.open) return;
-    if (++elapsed < 120) return;
-    clearInterval(clock);
-    // Il gatto sbadiglia solo quando arriva nel campo visivo.
-    const observer = new IntersectionObserver(entries=>{
-      if (!entries.some(entry=>entry.isIntersecting)) return;
-      observer.disconnect();
-      cat.src='sbadiglio.svg';
-      cat.classList.add('sleepy');
-      setTimeout(()=>cat.src='gatto.svg',2200);
-    });
-    observer.observe(cat);
-  },1000);
+  if (!cat || !logo) return;
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const lastSeen = 'dubbio:ultima-visita';
+  const quietUntil = 'dubbio:riposo';
+  const halfHour = 30 * 60 * 1000;
+  const day = 24 * 60 * 60 * 1000;
+  const between = (min, max) => min + Math.random() * (max - min);
+  const available = () => !document.hidden && !dialog?.open && !motion.matches;
+  let cancel = () => {};
+  let reading = false;
+
+  // Un solo gesto possibile per visita, anche passando da un capitolo all'altro.
+  function arrive() {
+    if (document.hidden) return;
+    const now = Date.now();
+    let previous;
+    try {
+      previous = Number(localStorage.getItem(lastSeen));
+      localStorage.setItem(lastSeen, String(now));
+      if (now - previous < halfHour) return;
+      cancel();
+      if (now < Number(localStorage.getItem(quietUntil))) return;
+    } catch { return; }
+    if (!available()) return;
+    const chance = Math.random();
+    if (chance < .02) {
+      if (previous) prepare(logo, false);
+    } else if (chance < .04) {
+      prepare(cat, true);
+    }
+  }
+
+  function prepare(face, yawn) {
+    const normal = face.getAttribute('src');
+    const pose = new Image();
+    let ready = false;
+    pose.onload = () => { ready = true; };
+    pose.src = yawn ? 'sbadiglio.svg' : 'occhiolino.svg';
+    let delay, clock, observer;
+    const stop = () => {
+      reading = false;
+      clearInterval(clock);
+      clearTimeout(delay);
+      observer?.disconnect();
+      document.removeEventListener('scroll', activity);
+      document.removeEventListener('keydown', activity);
+      document.removeEventListener('pointerdown', activity);
+      if (face.getAttribute('src') !== normal) face.src = normal;
+      face.classList.remove('sleepy');
+      cancel = () => {};
+    };
+    cancel = stop;
+    let lastAction = Date.now();
+    const activity = () => { lastAction = Date.now(); };
+    function show() {
+      if (cancel !== stop) return;
+      const rect = face.getBoundingClientRect();
+      if (!ready || !available() || rect.top < 0 || rect.bottom > innerHeight) return stop();
+      try {
+        // Anche una seconda scheda può aver già incontrato Dubbio.
+        const now = Date.now();
+        if (now < Number(localStorage.getItem(quietUntil))) return stop();
+        localStorage.setItem(quietUntil, String(now + between(3, 7) * day));
+      } catch { return stop(); }
+      face.src = pose.src;
+      if (yawn) face.classList.add('sleepy');
+      delay = setTimeout(stop, yawn ? 2200 : between(400, 750));
+    }
+    if (!yawn) {
+      delay = setTimeout(show, between(1800, 5200));
+      return;
+    }
+
+    // Solo il tempo di lettura in primo piano. Una scheda dimenticata non conta.
+    const target = between(120, 240);
+    let seconds = 0;
+    reading = true;
+    document.addEventListener('scroll', activity, {passive:true});
+    document.addEventListener('keydown', activity);
+    document.addEventListener('pointerdown', activity, {passive:true});
+    clock = setInterval(() => {
+      if (!available() || Date.now() - lastAction > 90000) return;
+      if (++seconds < target) return;
+      reading = false;
+      clearInterval(clock);
+      observer = new IntersectionObserver(entries => {
+        if (cancel !== stop || !entries.some(entry => entry.intersectionRatio >= .95)) return;
+        observer.disconnect();
+        delay = setTimeout(show, between(350, 1800));
+      }, {threshold:.95});
+      observer.observe(face);
+    }, 1000);
+  }
+
+  function leave(event) {
+    try { localStorage.setItem(lastSeen, String(Date.now())); } catch {}
+    if (!reading || event.type === 'pagehide') cancel();
+  }
+  document.addEventListener('visibilitychange', event => document.hidden ? leave(event) : arrive());
+  window.addEventListener('pagehide', leave);
+  window.addEventListener('pageshow', event => { if (event.persisted) arrive(); });
+  motion.addEventListener('change', () => { if (motion.matches) cancel(); });
+  arrive();
 })();
