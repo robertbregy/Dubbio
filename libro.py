@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera il libro di Dubbio da puntate.json. Dipendenza: reportlab >= 4."""
 from pathlib import Path
+from serie import puntata
 import argparse
 import json
 import math
@@ -65,15 +66,8 @@ def wrap(text, font, size, measure):
     return lines
 
 
-def chapter_title(ep):
-    return ep.get('capitolo') or ep['titolo']
-
-
-def chapter_label(ep):
-    n = str(ep['numero'])
-    if not ep.get('racconto'):
-        return 'Puntata ' + n
-    return 'Capitolo ' + {'0':'zero','1':'uno'}.get(n,n)
+def titolo_racconto(ep):
+    return ep.get('titolo_racconto') or ep['titolo']
 
 
 class Libro:
@@ -165,7 +159,7 @@ class Libro:
 
     def running(self, ep, comic=False):
         self.brand(M,45,22)
-        self.text(W-M,43,(chapter_label(ep)+'   /   '+ep['tema']).upper(),
+        self.text(W-M,43,(puntata(ep)+'   /   '+ep['tema']).upper(),
                   'SansB',10.2,GRAY,'right',1.05)
         self.rule(60)
         self.rule(H-60)
@@ -176,7 +170,7 @@ class Libro:
         self.text(x,H-34,'Indice','SansB',13,GRAY,'center')
         self.c.linkRect('Indice','index',(x-32,17,x+32,53),relative=0,thickness=0)
         if comic:
-            self.web_link(M,H-34,url,'Capitolo e corto','left')
+            self.web_link(M,H-34,url,'Racconto e corto','left')
             self.web_link(W/2,H-34,url+'#lettori','I vostri dubbi',color=GRAY)
         else:
             self.web_link(W/2,H-34,url+'#testo','Leggi sul sito')
@@ -184,10 +178,10 @@ class Libro:
                 self.web_link(W-M,H-34,ep['link'],'Post su LinkedIn','right',GRAY,12.5)
 
     def article(self, ep, seq):
-        self.bookmark('chapter'+str(seq),chapter_label(ep)+' · '+chapter_title(ep))
+        self.bookmark('puntata'+str(seq),puntata(ep)+' · '+titolo_racconto(ep))
         self.running(ep)
         self.text(M,93,ep['data'].upper(),'SansB',10.7,R,tracking=1.25)
-        title=chapter_title(ep)
+        title=titolo_racconto(ep)
         sz=max(29,fit(title,'Fraunces',40,W-2*M,-.9))
         titlelines=wrap(title,'Fraunces',sz,W-2*M+min(len(title)-1,22)*.9)
         if width(title,'Fraunces',sz,-.9) <= W-2*M+.01:
@@ -269,11 +263,11 @@ class Libro:
                 i=j*page_size+k
                 self.rule(y,'#585757')
                 self.text(M,y+26,str(ep['numero']).zfill(2),'SansB',11.8,YELLOW,tracking=.75)
-                label=chapter_title(ep)
+                label=titolo_racconto(ep)
                 size=fit(label,'Fine',18,W-2*M-85)
                 self.text(M+43,y+27,label,'Fine',size,WHITE)
                 self.text(W-M,y+26,str(i*2+2),'SansB',12.6,WHITE,'right')
-                self.c.linkRect(label,'chapter'+str(i),(M,H-y-42,W-M,H-y),relative=0,thickness=0)
+                self.c.linkRect(label,'puntata'+str(i),(M,H-y-42,W-M,H-y),relative=0,thickness=0)
                 y+=42
             self.rule(y,'#585757')
             if j+1 == len(parts):

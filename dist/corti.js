@@ -38,7 +38,7 @@
       read.textContent = 'Leggi il racconto';
       read.onclick = () => { if (dialog) dialog.close(); };
       const more = document.createElement('a');
-      more.textContent = next ? 'Guarda il prossimo corto →' : 'Tutti i capitoli →';
+      more.textContent = next ? 'Guarda il prossimo corto →' : 'Tutte le puntate →';
       more.href = next ? 'corto-'+next+'.html' : 'index.html#puntate';
       if (next && dialog) more.onclick = ev => {
         const link = document.querySelector('[data-film][data-slug="'+next+'"]');
@@ -132,7 +132,7 @@
   let cancel = () => {};
   let reading = false;
 
-  // Un solo gesto possibile per visita, anche passando da un capitolo all'altro.
+  // Un solo gesto possibile per visita, anche passando da una puntata all'altra.
   function arrive() {
     if (document.hidden) return;
     const now = Date.now();

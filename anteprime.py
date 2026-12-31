@@ -6,7 +6,8 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
-from libro import Libro, FILES, fit, width, chapter_label, K, R, GRAY
+from libro import Libro, FILES, fit, width, K, R, GRAY
+from serie import puntata
 
 class Scheda(Libro):
     def __init__(self, directory, data, pdf):
@@ -35,7 +36,7 @@ class Scheda(Libro):
             size=self.text(x-4,y,body,'Fraunces',sz,K,tracking=-4)
             if accent:
                 self.text(x-4+size,y,line[-1],'Fraunces',sz,R)
-        self.text(x,506,chapter_label(ep).upper(),'SansB',22,'#bf291c',tracking=1.95)
+        self.text(x,506,puntata(ep).upper(),'SansB',22,'#bf291c',tracking=1.95)
         self.text(x,555,self.data['autore'],'Lora',30,GRAY)
         self.c.saveState()
         self.c.setBlendMode('Multiply')

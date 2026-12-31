@@ -1,8 +1,9 @@
 {
-  "edizione": "30 dicembre 2026",
+  "edizione": "31 dicembre 2026",
   "titolo": "Le avventure di Dubbio",
   "sottotitolo": "Il gatto nero che ti attraversa lo schermo.",
   "autore": "Robert Bregy",
+  "capitoli": [],
   "puntate": [
     {
       "id": "natale",
@@ -57,7 +58,7 @@
       "durata": "1:18",
       "nota_corto": "Elio ha finito di raccontare. Io no.",
       "trascrizione": "media/natale.txt",
-      "capitolo": "Il giorno dopo Natale",
+      "titolo_racconto": "Il giorno dopo Natale",
       "racconto": [
         "Ho fatto diciassette foto a mio figlio davanti all’albero. Nella prima aveva gli occhi chiusi. Nelle altre sedici cercava di togliermi il telefono di mano.",
         "Ho scelto la prima.",
@@ -169,7 +170,7 @@
       "durata": "1:12",
       "nota_corto": "Avevamo detto di tagliare la scena del rigatone.",
       "trascrizione": "media/eta.txt",
-      "capitolo": "Il quiz del nonno",
+      "titolo_racconto": "Il quiz del nonno",
       "citazione": "Il sistema di controllo che temevo di più era in cucina a leggere il giornale.",
       "racconto": [
         "Avevo detto a mio figlio che per iscriversi era troppo piccolo.",

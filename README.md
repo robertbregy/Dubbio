@@ -2,14 +2,14 @@
 
 Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a casa con suo figlio e con Dubbio, il gatto nero che si siede sul tasto Invio. Il figlio ha scelto di presentarsi di spalle. Trovate tutti e tre in [I personaggi](https://robertbregy.github.io/Dubbio/#chi). Le storie, le strisce, i corti e le scene «Dopo la storia» sono di fantasia. I commenti dei lettori sono riassunti senza nomi e i post originali si leggono su LinkedIn.
 
-- [Capitolo zero · Solo alla nonna?](https://robertbregy.github.io/Dubbio/natale.html) — Le fotografie dei figli e gli auguri che passano di mano.
-- [Capitolo uno · Verifica la tua età.](https://robertbregy.github.io/Dubbio/verifica-eta.html) — Un quiz sul computer del nonno e una domanda a tavola.
+- [Puntata zero · Solo alla nonna?](https://robertbregy.github.io/Dubbio/natale.html) — Le fotografie dei figli e gli auguri che passano di mano.
+- [Puntata uno · Verifica la tua età.](https://robertbregy.github.io/Dubbio/verifica-eta.html) — Un quiz sul computer del nonno e una domanda a tavola.
 
 [Leggi sul sito](https://robertbregy.github.io/Dubbio/) · [Apri il libro in PDF](https://robertbregy.github.io/Dubbio/Dubbio.pdf)
 
 ## Leggere
 
-Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Dopo la striscia si può passare al capitolo successivo. I numeri degli scambi con i lettori rimangono stabili anche se si cambia lo scambio in evidenza. Il libro con indice è in `dist/Dubbio.pdf`. Da ogni capitolo del libro si può tornare al racconto, al corto o alla discussione sul sito. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
+Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Dopo la striscia si può passare alla puntata successiva. I numeri degli scambi con i lettori rimangono stabili anche se si cambia lo scambio in evidenza. Il libro con indice è in `dist/Dubbio.pdf`. Da ogni puntata del libro si può tornare al racconto, al corto o alla discussione sul sito. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
 
 ## Standard audio dei corti
 
@@ -17,18 +17,24 @@ Standard sonoro · In punta di zampe
 
 Aprire direttamente sul racconto con la base «In punta di zampe». Usare la stessa registrazione fino all’ultima immagine, anche sotto la battuta finale. Adattarne la durata conservando l’intonazione. Per storie più lunghe, riprendere una frase intera con una breve dissolvenza incrociata prima della coda. Mantenere il ritmo nei cambi di scena. Abbassare il volume localmente per lasciare spazio agli effetti. I dialoghi restano scritti.
 
-Dopo l’ultimo fotogramma della storia, inserire 24 fotogrammi di nero e silenzio a 24 fps. Poi mostrare per 6 secondi il cartello della serie con numero, titolo e autore. Far coincidere il primo attacco di «Pizzicato 07» con la comparsa del cartello e lasciare risuonare l’ultima nota. La sigla compare solo qui.
+Dopo l’ultimo fotogramma della storia, inserire 24 fotogrammi di nero e silenzio a 24 fps. Poi mostrare per 6 secondi il cartello della serie con «Puntata» e numero, titolo e autore. Far coincidere il primo attacco di «Pizzicato 07» con la comparsa del cartello e lasciare risuonare l’ultima nota. La sigla compare solo qui.
 
-## Aggiungere un capitolo
+## Puntate e capitoli
+
+Ogni uscita è una puntata e mantiene il proprio numero nella serie. Il campo `titolo_racconto` contiene il titolo del racconto di Elio per il sottotitolo del sito e l’indice del libro.
+
+Un capitolo raccoglie le puntate che trattano uno stesso tema. In `puntate.json`, lasciare `capitoli` vuoto finché si desidera un archivio cronologico. Per attivare un capitolo, inserire un oggetto con `titolo` e `puntate`, indicando in quest’ultimo campo la lista degli identificativi. L’archivio del sito raggruppa le puntate in ordine di pubblicazione all’interno di ciascun capitolo. Le puntate senza capitolo restano visibili. La numerazione, i collegamenti tra una puntata e la successiva e l’ordine del libro seguono sempre la cronologia generale.
+
+## Aggiungere una puntata
 
 1. Inserire le nuove immagini e l’eventuale video con trascrizione in `dist/media/`.
-2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello del capitolo zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la scena «Dopo la storia», `domanda_post` la battuta da condividere e `lettori` gli scambi coi lettori. Il campo facoltativo `in_evidenza` indica il numero (a partire da 1) dello scambio da aprire in cima. Lasciare gli scambi nel loro ordine originale per preservare i collegamenti condivisi. La versione negli indirizzi di video, trascrizioni, fogli di stile e script dipende dal contenuto del file. Verificare che il papà si chiami Elio anche nei fumetti, nei corti, nei testi alternativi e nelle trascrizioni. Robert firma la rubrica. L’indice cronologico si aggiorna automaticamente.
+2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello della puntata zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la scena «Dopo la storia», `domanda_post` la battuta da condividere e `lettori` gli scambi coi lettori. Il campo facoltativo `in_evidenza` indica il numero (a partire da 1) dello scambio da aprire in cima. Lasciare gli scambi nel loro ordine originale per preservare i collegamenti condivisi. La versione negli indirizzi di video, trascrizioni, fogli di stile e script dipende dal contenuto del file. Verificare che il papà si chiami Elio anche nei fumetti, nei corti, nei testi alternativi e nelle trascrizioni. Robert firma la rubrica. L’indice si aggiorna automaticamente.
 3. Usare Python 3.10 o successivo, installare Poppler con il comando `pdftoppm` disponibile e installare le dipendenze con `python3 -m pip install -r requirements.txt`.
 4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Il modulo `anteprime.py` impagina le immagini da 1200 × 630 pixel per i collegamenti condivisi. Controllare che il titolo entri nelle due righe di `apertura`. In caso di cambio di dominio aggiornare `SITE` in `libro.py` e `site` in `build.py`. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
 
 ### Note di Dubbio e vignette
 
-Il campo facoltativo `nota_corto` in `puntate.json` contiene le parole di Dubbio senza caporali. La nota compare dopo l’ultima frase di Elio, accanto al collegamento al corto. Il pulsante «Condividi il racconto» punta sempre all’inizio del testo nella pagina permanente del capitolo.
+Il campo facoltativo `nota_corto` in `puntate.json` contiene le parole di Dubbio senza caporali. La nota compare dopo l’ultima frase di Elio, accanto al collegamento al corto. Il pulsante «Condividi il racconto» punta sempre all’inizio del testo nella pagina permanente della puntata.
 
 Per aggiungere una vignetta, salvare il JPEG originale di 720 × 900 pixel senza firma in `grafica/battuta-N.jpg` e usare lo stesso numero nella voce `dubbi`. Prima della compilazione eseguire `sh grafica/firma.sh` con ImageMagick 7. Il comando applica la firma di Robert Bregy in basso a destra alle copie distribuite in `dist/media/`. Ogni esecuzione riparte dagli originali. Le anteprime social usano gli originali perché riportano già il nome dell’autore.
 
