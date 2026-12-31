@@ -3,7 +3,12 @@
   "titolo": "Le avventure di Dubbio",
   "sottotitolo": "Il gatto nero che ti attraversa lo schermo.",
   "autore": "Robert Bregy",
-  "capitoli": [],
+  "capitoli": [
+    {
+      "titolo": "Genitori, figli e altri dispositivi",
+      "puntate": ["natale", "verifica-eta"]
+    }
+  ],
   "puntate": [
     {
       "id": "natale",

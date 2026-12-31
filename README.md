@@ -2,6 +2,8 @@
 
 Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a casa con suo figlio e con Dubbio, il gatto nero che si siede sul tasto Invio. Il figlio ha scelto di presentarsi di spalle. Trovate tutti e tre in [I personaggi](https://robertbregy.github.io/Dubbio/#chi). Le storie, le strisce, i corti e le scene «Dopo la storia» sono di fantasia. I commenti dei lettori sono riassunti senza nomi e i post originali si leggono su LinkedIn.
 
+## [Capitolo 1 · Genitori, figli e altri dispositivi](https://robertbregy.github.io/Dubbio/#puntate)
+
 - [Puntata zero · Solo alla nonna?](https://robertbregy.github.io/Dubbio/natale.html) — Le fotografie dei figli e gli auguri che passano di mano.
 - [Puntata uno · Verifica la tua età.](https://robertbregy.github.io/Dubbio/verifica-eta.html) — Un quiz sul computer del nonno e una domanda a tavola.
 
