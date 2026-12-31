@@ -26,6 +26,12 @@ Dopo l’ultimo fotogramma della storia, inserire 24 fotogrammi di nero e silenz
 3. Usare Python 3.10 o successivo, installare Poppler con il comando `pdftoppm` disponibile e installare le dipendenze con `python3 -m pip install -r requirements.txt`.
 4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Il modulo `anteprime.py` impagina le immagini da 1200 × 630 pixel per i collegamenti condivisi. Controllare che il titolo entri nelle due righe di `apertura`. In caso di cambio di dominio aggiornare `SITE` in `libro.py` e `site` in `build.py`. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
 
+### Note di Dubbio e vignette
+
+Il campo facoltativo `nota_corto` in `puntate.json` contiene le parole di Dubbio senza caporali. La nota compare dopo l’ultima frase di Elio, accanto al collegamento al corto. Il pulsante «Condividi il racconto» punta sempre all’inizio del testo nella pagina permanente del capitolo.
+
+Per aggiungere una vignetta, salvare il JPEG originale di 720 × 900 pixel senza firma in `grafica/battuta-N.jpg` e usare lo stesso numero nella voce `dubbi`. Prima della compilazione eseguire `sh grafica/firma.sh` con ImageMagick 7. Il comando applica la firma di Robert Bregy in basso a destra alle copie distribuite in `dist/media/`. Ogni esecuzione riparte dagli originali. Le anteprime social usano gli originali perché riportano già il nome dell’autore.
+
 ## Pubblicare
 
 Il ramo `main` contiene sorgenti e sito. Il ramo `gh-pages` contiene solo quanto è in `dist/` con `index.html` nella radice. I percorsi sono relativi per funzionare sotto `/Dubbio/`. La sorgente per GitHub Pages è la radice del ramo `gh-pages`. Dopo aver aggiornato `main` su GitHub, pubblicare dal clone locale con questi comandi.

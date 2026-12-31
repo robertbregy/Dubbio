@@ -59,10 +59,25 @@ def resource(file):
     version=sha256((dist/file).read_bytes()).hexdigest()[:10]
     return f'{e(file)}?v={version}'
 
-def film(p,style='hot'):
+def film(p,style='hot',page_link=False):
     if not p.get('video'): return ''
     txt=resource(p['trascrizione']) if p.get('trascrizione') else ''
-    return f'<a class="btn {style}" data-film data-next="{successor(p)}" data-slug="{p["id"]}" href="{resource(p["video"])}" data-txt="{txt}" data-title="{title(p)}" aria-label="Guarda il corto · {title(p)} · {e(p["durata"])}">{icon("play")}Guarda il corto <span>{e(p["durata"])}</span></a>'
+    video=resource(p['video'])
+    href=f'corto-{p["id"]}.html' if page_link else video
+    return f'<a class="btn {style}" data-film="{video}" data-next="{successor(p)}" data-slug="{p["id"]}" href="{href}" data-txt="{txt}" data-title="{title(p)}" aria-label="Guarda il corto · {title(p)} · {e(p["durata"])}">{icon("play")}Guarda il corto <span>{e(p["durata"])}</span></a>'
+
+def viewer():
+    return f'''<dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><button class="clipshare link" hidden>{icon('condividi')}Condividi il corto</button><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a><span role="status" class="feedback"></span></dialog>'''
+
+def story_end(p):
+    note=watch=''
+    if p.get('nota_corto') and p.get('video'):
+        note=f'''<div class="cat-note"><img src="gatto.svg" width="45" height="39" alt="Dubbio">
+<p>«{e(p['nota_corto'])}»</p></div>'''
+        watch=film(p,'read',page_link=True)
+    return f'''<div class="story-end">{note}<div class="actions">{watch}
+<button type="button" hidden class="link story-share" data-send="{p['id']}.html#testo" data-caption="{title(p)} · Un racconto di {e(data['autore'])}">{icon('condividi')}Condividi il racconto</button></div></div>'''
+
 def title(p):
     return e(' '.join(p['apertura'].split()))
 
@@ -100,8 +115,9 @@ def social(p, page=None, caption=None, detail=None, poster=None):
 def thumb(p):
     return f'<img width="1402" height="1122" loading="lazy" src="{small(p)}" alt="">'
 
-def card(p,current):
+def card(p,current,home=False):
     url='' if current else p['id']+'.html'
+    story_url=p['id']+'.html' if home else url
     number=len(p['lettori'])
     caption='1 scambio' if number==1 else f'{number} scambi'
     exchanges=f'<a class="line" href="{url}#lettori" aria-label="{caption} con i lettori · {title(p)}">{caption}</a>' if number else ''
@@ -109,7 +125,7 @@ def card(p,current):
     active=' aria-current="page"' if current else ''
     return f'''<li class="episode">{thumb(p)}
     <div><span>{label(p)} · {e(p['data'])}{mark}</span>
-    <h3><a href="{url}#testo" data-length="{len(p.get('racconto',[]))}" data-id="{p['id']}"{active}>{title(p)} <span aria-hidden="true">{"↑" if current else "→"}</span></a></h3>
+    <h3><a href="{story_url}#testo" data-length="{len(p.get('racconto',[]))}" data-id="{p['id']}"{active}>{title(p)} <span aria-hidden="true">{"↑" if current and not home else "→"}</span></a></h3>
     {exchanges}{external(p['link'],'Post su LinkedIn ↗')}</div>
     {film(p,'outline')}</li>'''
 
@@ -153,7 +169,10 @@ def build(p, mode="", quote=None):
             story.append(f'<a class="link" data-image href="{e(p["manifesto"])}" data-info="{e(p.get("didascalia",p["tema"]))}">{icon("foto")}{e(p.get("pulsante","Guarda la copertina"))}</a>')
     left=''.join(story)
     minutes=math.ceil(len(' '.join(p.get('racconto') or p['testo']).split())/200)
-    extra=''.join(card(other,other is p) for other in eps)
+    # Dalla home si legge e si riprende il capitolo al suo indirizzo permanente.
+    home = mode == 'home'
+    read_url = p['id'] + '.html#testo' if home else '#testo'
+    extra=''.join(card(other,other is p,home) for other in eps)
     to_readers=''
     if p.get('in_evidenza'):
         n=p['in_evidenza']
@@ -176,8 +195,8 @@ def build(p, mode="", quote=None):
         left=f'<div class="copy">{left}</div>'
     book=dist/'Dubbio.pdf'
     size= (f' · {book.stat().st_size/1000000:.1f} MB'.replace('.',',')) if book.exists() else ''
-    if mode:
-        return standalone(p,logo,quote)
+    if mode in ('film', 'quote'):
+        return standalone(p,logo,quote,minutes)
     return f'''<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le avventure di Dubbio · {e(p["apertura"].replace(chr(10)," "))} | {author}</title>
@@ -199,15 +218,15 @@ def build(p, mode="", quote=None):
 <h1 id="titolo" class="{'long' if len(p['apertura'])>19 else 'short'}">{opening}</h1>
 <img srcset="{variants(p)}" sizes="(max-width:790px) 94vw, min(50vw, 685px)" class="cover" fetchpriority="high" width="1402" height="1122" src="{e(p["illustrazione"])}" alt="{e(p["alt"])}">
 <p class="deck">{question}</p>
-<div class="actions"><a class="btn hot" href="#testo">{icon("leggi")}Leggi il capitolo</a>{film(p,'read')}</div>
-<div class="first">{start}<a id="resume" hidden class="line"></a></div>
+<div class="actions"><a class="btn hot" href="{read_url}">{icon("leggi")}Leggi il capitolo</a>{film(p,'read')}</div>
+<div class="first"><div id="first-visit">{start}</div><a id="resume" hidden class="line"></a></div>
 </section>
 <section id="testo" class="wrap story">
 <article>
 <div class="meta"><b>{author}</b> <span>{pub}</span><span>{minutes} min di lettura</span></div>
 <h2>{text(' '.join(p['apertura'].split()))}</h2>
 <p class="subtitle">{e(p["capitolo"])} · Racconta Elio</p>
-{selection}{chapter}{left}</article>
+{selection}{chapter}{story_end(p) if chapter else ''}{left}</article>
 <aside id="striscia">
 <div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
 <a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{webp(p["fumetto"])}" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
@@ -250,7 +269,7 @@ def build(p, mode="", quote=None):
 </main>
 <div class="farewell wrap"><img src="gatto.svg" width="54" height="47" alt="Dubbio">{e(p.get('congedo',''))}</div>
 <footer class="wrap">{logo}<span>Una rubrica di {author}</span><a href="#inizio">Torna in alto</a></footer>
-<dialog aria-label="Galleria" id="viewer"><div class="bar"><b></b><button aria-label="Chiudi">{icon('chiudi')}</button></div><div class="content"></div><button class="clipshare link" hidden>{icon('condividi')}Condividi il corto</button><a class="transcript" hidden target="_blank" rel="noopener">Trascrizione del corto</a><span role="status" class="feedback"></span></dialog>
+{viewer()}
 <span id="notice" role="status"></span></body></html>'''
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -289,7 +308,10 @@ def gallery():
 def quote_preview(slug,line,frame):
     name=f'media/dubbio-{slug}.jpg'
     canvas=Image.new('RGB',(1200,630),'#fcfbf8')
-    crop=ImageOps.fit(Image.open(dist/f'media/battuta-{frame}.jpg').crop((0,214,720,900)),(520,630),centering=(.5,.5))
+    # L'anteprima ha già il nome dell'autore a sinistra.
+    source=root/f'grafica/battuta-{frame}.jpg'
+    if not source.is_file(): source=dist/f'media/battuta-{frame}.jpg'
+    crop=ImageOps.fit(Image.open(source).crop((0,214,720,900)),(520,630),centering=(.5,.5))
     canvas.paste(crop,(680,0))
     pen=ImageDraw.Draw(canvas)
     font=lambda size:ImageFont.truetype(str(dist/'font/fraunces/Fraunces_700Bold.ttf'),size)
@@ -309,7 +331,7 @@ def quote_preview(slug,line,frame):
 def successor(p):
     return next((q["id"] for q in eps[eps.index(p)+1:] if q.get("video")), "")
 
-def standalone(p,logo,quote):
+def standalone(p,logo,quote,minutes):
     slug=p['id']
     if quote:
         key,line,frame=quote
@@ -319,6 +341,11 @@ def standalone(p,logo,quote):
         body=f'''<img class="panel" width="720" height="900" src="{panel_url(frame)}" alt="{e(caption)}">'''
         extras=f'<a class="line" download="Dubbio-{key}.jpg" href="{panel_url(frame)}">Salva la vignetta</a>'
         back='I dubbi di Dubbio'
+        actions=f'''<div class="routes">
+<a class="btn hot" href="{slug}.html#testo">{icon('leggi')}Leggi il racconto <span>{minutes} min</span></a>
+{film(p,'outline',page_link=True)}</div>
+<div class="panel-links"><button hidden class="link" data-send="{page}" data-caption="{e(caption)}">{icon('condividi')}Condividi la battuta</button>
+{extras}</div>'''
     else:
         page=f'corto-{slug}.html'
         caption='Il corto · '+ ' '.join(p['apertura'].split())
@@ -326,16 +353,19 @@ def standalone(p,logo,quote):
         body=f'''<div class="screen"><video aria-label="{title(p)}" controls playsinline preload="metadata" poster="{webp(p['illustrazione'],720)}" src="{resource(p['video'])}"></video></div>'''
         extras=f'<a class="line" href="{resource(p["trascrizione"])}">Trascrizione del corto</a>'
         back='Capitoli'
+        actions=f'''<p>{e(p['domanda'])}</p>
+<div class="actions"><a class="btn hot" href="{slug}.html#testo">Leggi il racconto</a>
+<button hidden class="link" data-send="{page}" data-caption="{e(caption)}">{icon('condividi')}Condividi il corto</button></div>
+{extras}'''
     return f'''<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(caption)} · Dubbio</title>{meta}
 <link rel="icon" href="gatto.svg"><link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('corti.js')}"></script></head>
 <body class="single" data-story="{slug}" data-next="{successor(p)}"><header class="wrap head">{logo}<a class="line" href="index.html#{'dubbi' if quote else 'puntate'}">{back}</a></header>
 <main class="wrap solo">{body}<div><div class="eyebrow">{icon('zampa')}{label(p)}</div>
-<h1>{title(p)}</h1><p>{e(caption if quote else p['domanda'])}</p>
-<div class="actions"><a class="btn hot" href="{slug}.html#testo">Leggi il racconto</a>
-<button hidden class="link" data-send="{page}" data-caption="{e(caption)}">{icon('condividi')}Condividi {'la battuta' if quote else 'il corto'}</button></div>
-{extras}<p class="by">Una rubrica di {e(data['autore'])}</p></div></main>
+<h1>{title(p)}</h1>{actions}
+<p class="by">Una rubrica di {e(data['autore'])}</p></div></main>
+{viewer() if quote and p.get('video') else ''}
 <span id="notice" role="status"></span></body></html>'''
 
 for p in eps:
@@ -345,5 +375,5 @@ for p in eps:
         (dist/f'corto-{name}.html').write_text(build(p,'film'),encoding='utf8')
     for row in p.get('dubbi',[]):
         (dist/f'dubbio-{row[0]}.html').write_text(build(p,'quote',row),encoding='utf8')
-(dist/'index.html').write_bytes((dist/(eps[-1]['id']+'.html')).read_bytes())
+(dist/'index.html').write_text(build(eps[-1],'home'),encoding='utf8')
 (dist/'.nojekyll').touch()

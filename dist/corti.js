@@ -34,7 +34,7 @@
       replay.textContent = 'Riguarda il corto';
       replay.className = 'btn hot';
       const read = document.createElement('a');
-      read.href = (dialog && slug === document.body.dataset.story ? '' : slug+'.html')+'#testo';
+      read.href = (document.getElementById('testo') && slug === document.body.dataset.story ? '' : slug+'.html')+'#testo';
       read.textContent = 'Leggi il racconto';
       read.onclick = () => { if (dialog) dialog.close(); };
       const more = document.createElement('a');
@@ -60,6 +60,62 @@
       if (dialog || document.activeElement === video) replay.focus({preventScroll:true});
     });
   };
+  // Un unico lettore condiviso fra le pagine dei racconti e delle vignette.
+  function connectViewer(viewer) {
+    const find = selector => viewer.querySelector(selector);
+    const content = find('.content'), txt = find('.transcript');
+    const closeViewer = () => viewer.close();
+    find('.bar button').onclick = closeViewer;
+    viewer.addEventListener('click', ev => { if(ev.target === viewer) closeViewer() });
+    viewer.onclose = () => {
+      content.querySelector('video')?.pause();
+      content.replaceChildren();
+      viewer.querySelector(".feedback").textContent = "";
+      document.documentElement.classList.remove('gallery');
+    };
+    for (const item of document.querySelectorAll('[data-film],[data-image]')) {
+      item.onclick = ev => {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || !viewer.showModal) return;
+        ev.preventDefault();
+        const isFilm = item.hasAttribute('data-film');
+        const source = item.dataset.film || item.href;
+        const elem = document.createElement(isFilm ? 'video' : 'img');
+        const title = item.dataset.title || item.dataset.info;
+        viewer.setAttribute('aria-label',title);
+        find('.bar b').textContent = title;
+        txt.hidden = !item.dataset.txt;
+        if (!txt.hidden) txt.href = item.dataset.txt;
+        if (isFilm) {
+          elem.controls = true;
+          elem.playsInline = true;
+          elem.setAttribute('aria-label',title);
+          elem.onerror = () => {
+            if (elem.parentNode !== content) return;
+            const link = document.createElement('a');
+            link.className = 'line fallback';
+            link.href = source;
+            link.textContent = 'Apri il video direttamente';
+            content.replaceChildren(link);
+          };
+        } else {
+          elem.alt = item.querySelector('img')?.alt || title;
+          elem.tabIndex = 0;
+          elem.setAttribute("role","button");
+          elem.setAttribute("aria-label","Attiva o disattiva lo zoom");
+          elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
+          elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
+        }
+        if (isFilm) window.setupFilm(elem,item.dataset.slug,item.dataset.next);
+        find('.clipshare').hidden = !isFilm;
+        elem.src = source;
+        content.replaceChildren(elem);
+        document.documentElement.classList.add('gallery');
+        if (!viewer.open) viewer.showModal();
+        if (isFilm) elem.play().catch(() => {});
+      };
+    }
+  }
+  if (dialog?.showModal) connectViewer(dialog);
   const solo = document.querySelector('.screen video');
   if (solo) window.setupFilm(solo,document.body.dataset.story,document.body.dataset.next);
   const cat = document.querySelector('.farewell img');

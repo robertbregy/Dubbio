@@ -400,3 +400,54 @@ dialog::backdrop{background:#12110fed}
  .clipshare:not([hidden]){padding:.4rem}
  .solo .screen,.solo .panel{width:min(92%,68svh)}
 }
+
+/* La nota di Dubbio resta distinta dall'ultima riga del racconto di Elio. */
+.story-end{margin-top:2rem}
+.cat-note{display:flex;align-items:center;gap:.85rem}
+.cat-note img{flex:none;transform:rotate(-7deg)}
+.cat-note p{font:700 clamp(1.15rem,1.55vw,1.38rem)/1.32 var(--title);letter-spacing:-.018em;text-wrap:pretty}
+.story-end .actions{gap:.1rem 1.45rem;margin-top:.55rem}
+.story-end .read,.story-share{font-size:.94rem;min-height:44px;padding:.55rem 0}
+.story-end .read{gap:.5rem;color:var(--red)}
+.story-end .read:hover{color:var(--ink)}
+.story-end .read .icon{width:1rem}
+.story-end .read span{padding-left:.5rem}
+.story-share{color:var(--muted)}
+.story-end + #originale{margin-top:1.4rem}
+#resume:not([hidden]){margin-top:0}
+
+/* Le vignette condivise portano al testo o al corto in un tocco. */
+.solo:has(.panel) > div{min-width:0}
+.routes,.panel-links{display:flex;align-items:center;flex-wrap:wrap}
+.routes{margin-top:1.65rem;gap:.65rem .85rem;max-width:34rem}
+.routes .btn{padding:.8rem 1rem;min-height:3.25rem;gap:.54rem;font-size:.96rem}
+.routes .btn span{font-variant-numeric:tabular-nums;padding-left:.55rem}
+.panel-links{margin-top:1.25rem;gap:.25rem 1.45rem}
+.panel-links .link,.panel-links .line{font-size:.94rem;min-height:44px;align-items:center}
+.panel-links .line{display:flex}
+.panel-links .link .icon{color:var(--red)}
+.panel-links + .by{margin-top:1.4rem}
+@media(max-width:790px){
+  .solo:has(.panel){padding-top:1.2rem;gap:1.1rem}
+  .solo:has(.panel) h1{font-size:clamp(2rem,9.1vw,3rem);margin:.6rem 0 0}
+  .solo:has(.panel) .panel{width:min(90%,39svh,23rem)}
+  .routes,.panel-links{justify-content:center;margin:1.1rem auto 0}
+  .panel-links{gap:.15rem 1.15rem;margin-top:.7rem}
+  .panel-links + .by{margin-top:.8rem}
+}
+@media(max-width:580px),(min-width:791px) and (max-width:1120px){
+  .routes{flex-direction:column;align-items:stretch;max-width:17rem}
+  .routes .btn{min-height:3rem}
+}
+@media(max-width:440px){
+  .cat-note img{width:2.3rem}
+  .story-end .actions{column-gap:1rem}
+  .story-end .read,.story-share,.panel-links .link,.panel-links .line{font-size:.875rem}
+}
+@media(orientation:landscape) and (max-height:500px) and (min-aspect-ratio:3/2){
+  .solo:has(.panel){display:grid;grid-template-columns:38% 1fr;gap:1rem}
+  .solo:has(.panel) .panel{width:min(100%,66svh);justify-self:center}
+  .solo:has(.panel) h1{font-size:1.9rem}
+  .routes{margin-top:.65rem;gap:.45rem}
+  .panel-links + .by{margin-top:.25rem}
+}
