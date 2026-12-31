@@ -1,5 +1,6 @@
 @font-face{font-family:Fraunces;src:url(font/fraunces/Fraunces_700Bold.ttf);font-weight:700;font-display:swap}
 @font-face{font-family:Lora;src:url(font/lora/Lora_400Regular.ttf);font-display:swap}
+@font-face{font-family:Lora;src:url(font/lora/Lora_700Bold.ttf);font-weight:700;font-display:swap}
 @font-face{font-family:DM;src:url(font/dm-sans/DMSans_700Bold.ttf);font-weight:700;font-display:swap}
 @font-face{font-family:Caveat;src:url(font/caveat/Caveat-Bold.woff) format("woff");font-weight:700;font-display:swap}
 :root{color-scheme:dark;--foglio:#131312;--latte:#f8f1e2;--rosso:#ff6857;--ocra:#f3b832;--riga:#3b3934;--binario:24%;background:var(--foglio);color:var(--latte);font:100%/1.55 Lora,Georgia,serif}
@@ -33,6 +34,7 @@ article h2{font-size:clamp(2rem,4vw,3rem);line-height:1.04;margin:0 0 1.65rem -.
 article p,li{font-size:clamp(1.1rem,1.72vw,1.26rem);line-height:1.62;text-wrap:pretty}
 article p+p{margin-top:.7em}
 article .matita{margin-top:.68em}
+.famiglia h2.matita{margin:0 0 1.15rem;letter-spacing:-.018em;text-wrap:balance}
 ol{list-style:none;padding:0}
 li{display:grid;grid-template-columns:4em 1fr;margin-top:.45em;align-items:baseline}
 li span{color:#afa598;font-size:.8em;letter-spacing:.035em}
