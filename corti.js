@@ -22,7 +22,7 @@
     button.hidden = false;
     button.onclick = () => send(button.dataset.send,button.dataset.caption);
   }
-  window.setupFilm = (video,slug,next) => {
+  window.setupFilm = (video,slug,next,after) => {
     if (dialog) dialog.querySelector('.clipshare').onclick = () =>
       send('corto-'+slug+'.html',video.getAttribute('aria-label'));
     video.addEventListener('ended',() => {
@@ -30,19 +30,30 @@
       if (!holder || holder.querySelector('.end')) return;
       const panel = document.createElement('div');
       panel.className = 'end';
+      if (after) {
+        const note = document.createElement('p');
+        note.className = 'after-credits';
+        note.textContent = after;
+        panel.append(note);
+      }
       const replay = document.createElement('button');
       replay.textContent = 'Riguarda il corto';
       replay.className = 'btn hot';
       const read = document.createElement('a');
       read.href = (document.getElementById('testo') && slug === document.body.dataset.story ? '' : slug+'.html')+'#testo';
       read.textContent = 'Leggi il racconto';
-      read.onclick = () => { if (dialog) dialog.close(); };
+      const leaveFilm = ev => {
+        if (dialog?.open && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey) dialog.close();
+      };
+      read.onclick = leaveFilm;
       const more = document.createElement('a');
       more.textContent = next ? 'Guarda il prossimo corto →' : 'Tutte le puntate →';
       more.href = next ? 'corto-'+next+'.html' : 'index.html#puntate';
+      // Su index.html il salto a #puntate cambia solo l'ancora, lasciando aperto il dialogo.
+      more.onclick = leaveFilm;
       if (next && dialog) more.onclick = ev => {
         const link = document.querySelector('[data-film][data-slug="'+next+'"]');
-        if (!link || ev.ctrlKey || ev.metaKey) return;
+        if (!link || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return leaveFilm(ev);
         ev.preventDefault();
         link.click();
         dialog.querySelector('.bar button').focus();
@@ -105,7 +116,7 @@
           elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
           elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
         }
-        if (isFilm) window.setupFilm(elem,item.dataset.slug,item.dataset.next);
+        if (isFilm) window.setupFilm(elem,item.dataset.slug,item.dataset.next,item.dataset.after);
         find('.clipshare').hidden = !isFilm;
         elem.src = source;
         content.replaceChildren(elem);
@@ -117,7 +128,7 @@
   }
   if (dialog?.showModal) connectViewer(dialog);
   const solo = document.querySelector('.screen video');
-  if (solo) window.setupFilm(solo,document.body.dataset.story,document.body.dataset.next);
+  if (solo) window.setupFilm(solo,document.body.dataset.story,document.body.dataset.next,solo.dataset.after);
   const cat = document.querySelector('.farewell img');
   const logo = document.querySelector('header .logo img');
   if (!cat || !logo) return;
@@ -127,12 +138,20 @@
   const quietUntil = 'dubbio:riposo';
   const penUntil = 'dubbio:matita';
   const pendingPen = 'dubbio:matita-in-attesa';
+  const pendingYawn = 'dubbio:sbadiglio-in-attesa';
   const halfHour = 30 * 60 * 1000;
   const day = 24 * 60 * 60 * 1000;
   const between = (min, max) => min + Math.random() * (max - min);
   const available = () => !document.hidden && !dialog?.open && !motion.matches;
   let cancel = () => {};
   let reading = false;
+  let yawnTicket;
+  function forgetTickets() {
+    try {
+      sessionStorage.removeItem(pendingPen);
+      sessionStorage.removeItem(pendingYawn);
+    } catch {}
+  }
 
   // Un solo gesto possibile per visita, anche passando da una puntata all'altra.
   function arrive() {
@@ -149,6 +168,13 @@
           const ticket = JSON.parse(sessionStorage.getItem(pendingPen));
           if (ticket && now < ticket.expires && ticket.story === document.body.dataset.story) {
             preparePen(ticket);
+          } else {
+            const yawn = JSON.parse(sessionStorage.getItem(pendingYawn));
+            if (yawn && now < yawn.expires && yawn.expires <= now + halfHour &&
+                yawn.target >= 120 && yawn.target <= 240 && Number.isInteger(yawn.seconds) &&
+                yawn.seconds >= 0 && yawn.seconds <= Math.ceil(yawn.target)) {
+              prepare(cat, true, yawn);
+            }
           }
         }
         return;
@@ -156,7 +182,7 @@
       cancel();
       if (now < Number(localStorage.getItem(quietUntil))) return;
     } catch { return; }
-    try { sessionStorage.removeItem(pendingPen); } catch {}
+    forgetTickets();
     if (!available()) return;
     const chance = Math.random();
     if (chance < .02) {
@@ -188,6 +214,19 @@
     const phrase = choices[ticket.index];
     if (!phrase) return;
     cancel();
+    // Una sola riga riservata in anticipo nella visita estratta. L'inchiostro
+    // diventa visibile dopo la sosta senza ricomporre il testo di Elio.
+    const note = phrase.parentElement.querySelector('.postilla');
+    if (!note) return;
+    if (!phrase.classList.contains('a-margine')) {
+      phrase.classList.add('a-margine');
+      note.textContent = phrase.dataset.graffio;
+      window.addEventListener('pagehide', () => {
+        phrase.classList.remove('annotato');
+        phrase.classList.remove('a-margine');
+        note.textContent = '';
+      }, {once:true});
+    }
     let pause, visible = false;
     const wait = () => {
       clearTimeout(pause);
@@ -196,40 +235,43 @@
     const stop = () => {
       clearTimeout(pause);
       document.removeEventListener('scroll', wait);
+      window.removeEventListener('resize', wait);
+      dialog?.removeEventListener?.('close', wait);
       observer.disconnect();
       cancel = () => {};
     };
     const write = () => {
       if (cancel !== stop) return;
       const box = phrase.getBoundingClientRect();
-      if (!available() || !free() || Date.now() >= ticket.expires ||
-          box.top < 0 || box.bottom > innerHeight - 32) return stop();
+      if (!free() || Date.now() >= ticket.expires) return stop();
+      // Il bordo della finestra o il lettore video possono coprire la nota.
+      // Si aspetta una nuova sosta sulla stessa frase, senza ritentare la sorte.
+      if (!available() || box.top < 0 || box.bottom > innerHeight - 32 ||
+          note.getBoundingClientRect().bottom > innerHeight - 4) return;
       try {
         const now = Date.now();
         localStorage.setItem(penUntil, String(now + between(21, 45) * day));
         localStorage.setItem(quietUntil, String(now + between(3, 7) * day));
       } catch { return stop(); }
-      try { sessionStorage.removeItem(pendingPen); } catch {}
-      const note = phrase.parentElement.querySelector('.postilla');
-      note.textContent = phrase.dataset.graffio;
+      forgetTickets();
       phrase.classList.add('annotato');
-      window.addEventListener('pagehide', () => {
-        phrase.classList.remove('annotato');
-        note.textContent = '';
-      }, {once:true});
       stop();
     };
     const observer = new IntersectionObserver(entries => {
       if (cancel !== stop) return;
       visible = entries.some(entry => entry.intersectionRatio >= .85);
       wait();
-    }, {threshold:.85});
+    }, {threshold:[.85,1]});
     cancel = stop;
     document.addEventListener('scroll', wait, {passive:true});
+    window.addEventListener('resize', wait);
+    dialog?.addEventListener?.('close', wait);
     observer.observe(phrase);
   }
 
-  function prepare(face, yawn) {
+  function prepare(face, yawn, ticket) {
+    cancel();
+    if (yawn && typeof IntersectionObserver === 'undefined') return;
     const normal = face.getAttribute('src');
     const pose = new Image();
     let ready = false;
@@ -238,6 +280,7 @@
     let delay, clock, observer;
     const stop = () => {
       reading = false;
+      yawnTicket = undefined;
       clearInterval(clock);
       clearTimeout(delay);
       observer?.disconnect();
@@ -261,6 +304,9 @@
         if (now < Number(localStorage.getItem(quietUntil))) return stop();
         localStorage.setItem(quietUntil, String(now + between(3, 7) * day));
       } catch { return stop(); }
+      reading = false;
+      yawnTicket = undefined;
+      forgetTickets();
       face.src = pose.src;
       if (yawn) face.classList.add('sleepy');
       delay = setTimeout(stop, yawn ? 2200 : between(400, 750));
@@ -271,16 +317,12 @@
     }
 
     // Solo il tempo di lettura in primo piano. Una scheda dimenticata non conta.
-    const target = between(120, 240);
-    let seconds = 0;
+    yawnTicket = ticket || {target:between(120, 240),seconds:0,expires:Date.now()+halfHour};
     reading = true;
     document.addEventListener('scroll', activity, {passive:true});
     document.addEventListener('keydown', activity);
     document.addEventListener('pointerdown', activity, {passive:true});
-    clock = setInterval(() => {
-      if (!available() || Date.now() - lastAction > 90000) return;
-      if (++seconds < target) return;
-      reading = false;
+    const waitForCat = () => {
       clearInterval(clock);
       observer = new IntersectionObserver(entries => {
         if (cancel !== stop || !entries.some(entry => entry.intersectionRatio >= .95)) return;
@@ -288,16 +330,25 @@
         delay = setTimeout(show, between(350, 1800));
       }, {threshold:.95});
       observer.observe(face);
+    };
+    if (yawnTicket.seconds >= yawnTicket.target) return waitForCat();
+    clock = setInterval(() => {
+      if (!available() || Date.now() - lastAction > 90000) return;
+      if (++yawnTicket.seconds >= yawnTicket.target) waitForCat();
     }, 1000);
   }
 
   function leave(event) {
     try { localStorage.setItem(lastSeen, String(Date.now())); } catch {}
+    // Il tempo già letto segue il lettore dalla copertina al racconto.
+    if (yawnTicket) {
+      try { sessionStorage.setItem(pendingYawn, JSON.stringify(yawnTicket)); } catch {}
+    }
     if (!reading || event.type === 'pagehide') cancel();
   }
   document.addEventListener('visibilitychange', event => document.hidden ? leave(event) : arrive());
   window.addEventListener('pagehide', leave);
   window.addEventListener('pageshow', event => { if (event.persisted) arrive(); });
-  motion.addEventListener('change', () => { if (motion.matches) cancel(); });
+  motion.addEventListener('change', () => { if (motion.matches) { cancel(); forgetTickets(); } });
   arrive();
 })();

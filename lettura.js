@@ -114,6 +114,11 @@ for (const btn of document.querySelectorAll('.share')) {
 const key = 'Dubbio:elio:segnalibro';
 const resume = find('#resume');
 const firstVisit = find('#first-visit');
+const question = firstVisit?.querySelector?.('span');
+// La visita è indipendente dal segnalibro. «Comincia dall'inizio» resta disponibile.
+try {
+  if (question && localStorage.getItem('dubbio:ultima-visita')) question.remove();
+} catch {}
 const lines = Array.from(document.querySelectorAll('.prose p'));
 function showBookmark() {
   resume.hidden = true;
@@ -126,15 +131,28 @@ function showBookmark() {
     if (saved.line >= Number(link.dataset.length)) return;
     resume.href = link.href.split('#')[0]+'#riga-'+saved.line;
     resume.textContent = 'Riprendi la lettura · '+link.firstChild.textContent.trim();
+    question?.remove();
     resume.hidden = false;
     if (firstVisit) firstVisit.hidden = true;
+    return saved;
   } catch {}
 }
-let pending, scrollUntil = 0, reading = false;
+let pending, scrollUntil = 0, reading = false, resumed = 0;
 function interruptReading() {
   clearTimeout(pending);
   scrollUntil = 0;
   reading = false;
+  resumed = 0;
+}
+function openBookmark(event) {
+  interruptReading();
+  if (event?.persisted) question?.remove();
+  const saved = showBookmark();
+  if (!saved || saved.id !== document.body.dataset.story ||
+      window.location?.hash !== '#riga-'+saved.line) return;
+  // Riprendendo nelle ultime righe, il finale può già stare tutto sullo schermo.
+  resumed = saved.line;
+  pending = setTimeout(remember, 1400);
 }
 function remember() {
   if (!lines.length || document.hidden || viewer.open) return;
@@ -143,16 +161,21 @@ function remember() {
   const y = 52;
   const id = document.body.dataset.story;
   try {
-    // La fine richiede due soste: una nel racconto e una con l'ultima riga in vista.
+    // Una sosta nel racconto (o la ripresa dal segnalibro) e il finale visibile.
+    const row = resumed && lines[resumed-1].getBoundingClientRect();
+    const atResume = row && row.top < innerHeight && (row.bottom > 0 || scrollUntil);
     if (last.bottom <= innerHeight) {
-      const finished = reading && last.top >= 0 && first.top < 0;
-      reading = false;
+      const finished = (reading || atResume) && last.top >= 0 && first.top < 0;
+      interruptReading();
       if (finished && JSON.parse(localStorage.getItem(key))?.id === id) {
         localStorage.removeItem(key);
         showBookmark();
       }
       return;
     }
+    // Lo spostamento automatico all'ancora non deve sovrascrivere la riga salvata.
+    if (resumed && !scrollUntil) return;
+    resumed = 0;
     reading = first.top <= innerHeight / 2;
     if (first.top > y) return;
     const line = lines.findLastIndex(p => p.getBoundingClientRect().top <= y)+1;
@@ -174,17 +197,27 @@ window.addEventListener('keydown', ev => {
 });
 window.addEventListener('scroll',()=>{
   clearTimeout(pending);
-  if (document.hidden || viewer.open || Date.now() > scrollUntil) return;
+  if (document.hidden || viewer.open) return;
+  if (Date.now() > scrollUntil) {
+    if (resumed && !scrollUntil) pending = setTimeout(remember, 1400);
+    return;
+  }
   manualScroll();
   pending = setTimeout(remember, 1400);
 },{passive:true});
 document.addEventListener('click', ev => {
   if (ev.target.closest('a[href]')) interruptReading();
 }, true);
-for (const event of ['pagehide','hashchange','popstate']) window.addEventListener(event, interruptReading);
-document.addEventListener('visibilitychange', () => { if (document.hidden) interruptReading(); });
-window.addEventListener('pageshow', () => { interruptReading(); showBookmark(); });
+for (const event of ['pagehide','popstate']) window.addEventListener(event, interruptReading);
+for (const event of ['pageshow','hashchange']) window.addEventListener(event, openBookmark);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    clearTimeout(pending);
+    scrollUntil = 0;
+  } else if (resumed) openBookmark();
+});
 window.addEventListener('storage', ev => {
+  if (ev.key === 'dubbio:ultima-visita' && ev.newValue) question?.remove();
   if (ev.key === key || ev.key === null) { interruptReading(); showBookmark(); }
 });
 
