@@ -68,6 +68,7 @@ viewer.addEventListener('click', ev => { if(ev.target === viewer) closeViewer() 
 viewer.onclose = () => {
   content.querySelector('video')?.pause();
   content.replaceChildren();
+  viewer.querySelector(".feedback").textContent = "";
   document.documentElement.classList.remove('gallery');
 };
 for (const item of document.querySelectorAll('[data-film],[data-image]')) {
@@ -101,6 +102,8 @@ for (const item of document.querySelectorAll('[data-film],[data-image]')) {
       elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
       elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
     }
+    if (isFilm) window.setupFilm(elem,item.dataset.slug,item.dataset.next);
+    document.querySelector('.clipshare').hidden = !isFilm;
     elem.src = item.href;
     content.replaceChildren(elem);
     document.documentElement.classList.add('gallery');
@@ -162,10 +165,12 @@ const resume = find('#resume');
 const lines = Array.from(document.querySelectorAll('.chapter p'));
 function showBookmark() {
   try {
+    resume.hidden = true;
     const saved = JSON.parse(localStorage.getItem(key));
     const link = Array.from(document.querySelectorAll('.episode [data-id]'))
       .find(a => a.dataset.id === saved?.id);
     if (!link || !Number.isInteger(saved.line) || saved.line < 1) return;
+    if (saved.line >= Number(link.dataset.length)) return;
     resume.href = link.href.split('#')[0]+'#riga-'+saved.line;
     resume.textContent = 'Riprendi la lettura · '+link.firstChild.textContent.trim();
     resume.hidden = false;
@@ -175,11 +180,22 @@ window.addEventListener('pageshow',showBookmark);
 let pending;
 function remember() {
   const y = 52;
+  if (lines.length && lines.at(-1).getBoundingClientRect().bottom <= innerHeight &&
+      lines[0].getBoundingClientRect().top < 0) {
+    try {
+      if (JSON.parse(localStorage.getItem(key))?.id === document.body.dataset.story) {
+        localStorage.removeItem(key);
+        resume.hidden = true;
+      }
+    } catch {}
+    return;
+  }
   if (!lines.length || lines[0].getBoundingClientRect().top > y ||
       lines.at(-1).getBoundingClientRect().bottom < y) return;
   const line = lines.findLastIndex(p => p.getBoundingClientRect().top <= y)+1;
   try {
     localStorage.setItem(key, JSON.stringify({id:document.body.dataset.story,line}));
+    showBookmark();
   } catch {}
 }
 window.addEventListener('scroll',()=>{
