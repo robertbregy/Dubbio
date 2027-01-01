@@ -34,6 +34,16 @@
     ]
   },
   {
+    "quando": "2027-01-01T14:03:00+01:00",
+    "titolo": "La terza",
+    "righe": [
+      "Mi sono seduto davanti alla porta.",
+      "Elio si è alzato dalla poltrona per aprirmi.",
+      "«Insomma, Dubbio, vuoi stare dentro o fuori?»",
+      "La poltrona era ancora calda."
+    ]
+  },
+  {
     "quando": "2027-01-03T03:41:00+01:00",
     "titolo": "Il cuscino",
     "righe": ["Ho chiesto a Elio se potevo dormire sul suo cuscino.", "Ha detto di no."]
