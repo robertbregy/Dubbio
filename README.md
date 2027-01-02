@@ -13,6 +13,10 @@ Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a
 
 Aprire `dist/index.html` da un browser anche senza connessione. I collegamenti esterni richiedono internet. Ogni puntata ha il suo corto, la trascrizione e l’illustrazione originale. Dopo la striscia si può passare alla puntata successiva. I numeri degli scambi con i lettori rimangono stabili anche se si cambia lo scambio in evidenza. Il libro con indice è in `dist/Dubbio.pdf`. Da ogni puntata del libro si può tornare al racconto, al corto o alla discussione sul sito. Nei lettori PDF che supportano la modalità affiancata, impostare la copertina a destra.
 
+## Animazione dei corti
+
+Le puntate zero e uno adottano il cut-out digitale. I personaggi si muovono a 12 pose al secondo, con 24 fotogrammi al secondo nel film. La scena a tavola della puntata uno è il riferimento per le proporzioni di Elio e del figlio. I dialoghi sono scritti. Per ogni rimontaggio aggiornare la trascrizione, la durata e il fotogramma di copertina del lettore verticale nel campo facoltativo `locandina`. Le illustrazioni dei racconti e le vignette restano autonome.
+
 ## Standard audio dei corti
 
 Standard sonoro · In punta di zampe

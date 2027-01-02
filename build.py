@@ -25,7 +25,7 @@ for p in eps:
             raise ValueError(f"Scambio {number} inesistente in {p['id']}")
         if not all(isinstance(pair, list) and len(pair) >= 2 for pair in replies):
             raise ValueError(f"Replica incompleta nello scambio {number} di {p['id']}")
-    for k in ('illustrazione','fumetto','video','trascrizione','manifesto'):
+    for k in ('illustrazione','fumetto','video','trascrizione','manifesto','locandina'):
         if p.get(k) and not (dist/p[k]).is_file():
             raise FileNotFoundError(p[k])
 
@@ -430,7 +430,7 @@ def standalone(p,logo,quote,minutes):
         caption='Il corto · '+ ' '.join(p['apertura'].split())
         invito=p.get('invito',p['domanda'])
         meta=social(p,page,caption,p['durata']+' · '+invito)
-        body=f'''<div class="screen"><video aria-label="{title(p)}"{dopo_corto(p)} controls playsinline preload="metadata" poster="{webp(p['illustrazione'],720)}" src="{resource(p['video'])}"></video></div>'''
+        body=f'''<div class="screen"><video aria-label="{title(p)}"{dopo_corto(p)} controls playsinline preload="metadata" poster="{resource(p['locandina']) if p.get('locandina') else webp(p['illustrazione'],720)}" src="{resource(p['video'])}"></video></div>'''
         extras=f'<a class="line" href="{resource(p["trascrizione"])}">Trascrizione del corto</a>'
         back='Tutte le puntate'
         actions=f'''<p>{e(invito)}</p>

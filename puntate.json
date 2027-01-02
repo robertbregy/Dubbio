@@ -28,6 +28,7 @@
       "fumetto": "media/nonna.jpg",
       "descrizione": "Il papà dice «L’ho mandata solo alla nonna». La nonna esclama «Oh, che bello il mio nipote! Lo mando a tutti i miei contatti!». Dubbio commenta «Anche l’idraulico della nonna lo trova bellissimo».",
       "video": "media/natale.mp4",
+      "locandina": "media/corto-natale.webp",
       "link": "https://www.linkedin.com/posts/robert-bregy-174652181_per-fortuna-il-natale-%C3%A8-finito-anche-quest-share-7542692956592328704-Q7kE",
       "testo": [
         "Mio figlio ha voluto rivedere tutte le fotografie. Ne ha scelta una in cui si vedevano soltanto la sua mano e un pezzo del mio naso.",
@@ -136,6 +137,7 @@
       "fumetto": "media/risposta-aperta.jpg",
       "descrizione": "A tavola il figlio chiede «Papà, tu alla mia età l’avresti rispettato il divieto?». Elio si volta verso Dubbio. «Posso scegliere fra tre risposte?» Accanto al coltello c’è il telefono di Elio. Il gatto risponde «No, Elio. Questa è a risposta aperta».",
       "video": "media/eta.mp4",
+      "locandina": "media/corto-verifica-eta.webp",
       "link": "https://www.linkedin.com/posts/robert-bregy-174652181_la-prima-volta-che-ho-dovuto-dimostrare-a-share-7543459358551093248-l-9P",
       "testo": [
         "«Ma se il sito vuole sapere quanti anni hai, perché non guarda gli auguri che ti ha fatto la zia?»",
@@ -198,7 +200,7 @@
       "apertura": "Verifica\nla tua età.",
       "etichetta": "Genitori e figli",
       "alt": "Dubbio mostra un telefono con un lucchetto sullo schermo. L’altra zampa è sulla tastiera di un vecchio computer.",
-      "durata": "1:12",
+      "durata": "1:14",
       "dopo_corto": "Avevamo detto di tagliare la scena del rigatone.",
       "trascrizione": "media/eta.txt",
       "titolo_racconto": "Il quiz del nonno",
