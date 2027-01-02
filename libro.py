@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Genera il libro di Dubbio da puntate.json. Dipendenza: reportlab >= 4."""
 from pathlib import Path
+from io import BytesIO
+import struct, zlib
 from serie import indice, puntata
 from typing import NamedTuple
 import argparse
@@ -12,12 +14,14 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics, pdfdoc
-from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase.ttfonts import TTFont, TTFontMaker
 
 rl_config.useA85 = 0  # Mantiene i JPEG originali, senza ricodifica.
 SITE = "https://robertbregy.github.io/Dubbio/"
 W, H, M = 612, 936, 55
-BODY, FIRST, CONT, LAST = 14, 182, 98, H-84
+BODY, FIRST, CONT, LAST = 14.25, 147, 97, H-71
+LEADING, SCENE, END_GAP = 18.35, 7.5, 16
+PAPER, INK, PENCIL, FADE = '#fdf9f0', '#24211d', '#b83524', '#675e53'
 K, R, GRAY = "#181819", "#d83124", "#504E4B"
 WHITE, LINE, YELLOW = "#ffffff", "#cecec9", "#ffbb29"
 FILES = {
@@ -39,7 +43,7 @@ def fit(s, face, size, width_max, tracking=0):
     return min(size, size * (width_max-(len(s)-1)*tracking) / max(1,base))
 
 
-def wrap(text, font, size, measure):
+def wrap(text, font, size, measure, story=False):
     """Minimizza le righe troppo corte e le ultime righe di una sola parola."""
     words = text.split()
     n = len(words)
@@ -55,6 +59,12 @@ def wrap(text, font, size, measure):
                 break
             slack = 1 - used/measure
             cost = .018 + costs[hi] + (slack**2 if hi < n else max(0, slack-.72)**2*2)
+            if story and hi < n:
+                # Evita di lasciare da soli articoli e preposizioni a fine riga.
+                if words[hi-1].lower() in ('i','il','la','gli','le','un','una','lo','in','di','con','per','a','al','e','che','da','mi','si','ti'):
+                    cost += .05
+                if words[hi-1].endswith(('.', '?', '!', '»', ',', '…')):
+                    cost -= .025
             if hi == n and lo and hi-lo == 1:
                 cost += .26
             if cost < costs[lo]:
@@ -76,33 +86,69 @@ def titolo(ep):
     return ' '.join(ep['apertura'].split())
 
 
+def matita(directory):
+    """Usa il Caveat del sito, anche nelle copie prodotte senza rete."""
+    if 'Caveat' in pdfmetrics.getRegisteredFontNames():
+        return
+    raw = (directory/'caveat/Caveat-Bold.woff').read_bytes()
+    if raw[:8] != b'wOFF\x00\x01\x00\x00':
+        raise ValueError('Atteso un carattere TrueType in formato WOFF 1')
+    font = TTFontMaker()
+    for i in range(struct.unpack_from('>H', raw, 12)[0]):
+        tag, start, n, size = struct.unpack_from('>4sIII', raw, 44+i*20)
+        block = raw[start:start+n]
+        font.add(tag.decode('ascii'), zlib.decompress(block) if size > n else block)
+    pdfmetrics.registerFont(TTFont('Caveat', BytesIO(font.makeStream())))
+
+
 class Riga(NamedTuple):
     text: str
     face: str
-    pad: float      # Spazio di paragrafo prima della riga
-    penalty: int    # Costo del cambio pagina prima della riga
+    pad: float
+    penalty: int
+    inset: float
+    size: float
 
 
 def impagina(ep):
-    # Corpo costante. La prosecuzione mantiene i paragrafi e le battute
-    # possibilmente uniti, anche con un testo più lungo di una doppia pagina.
+    """Il ritmo cambia per scena. Le battute ravvicinate restano insieme."""
     body = ep.get('racconto') or ep['testo']
     lines = []
+    # Le indicazioni redazionali usano i numeri dei capoversi originali, da 1.
+    pauses = set(ep.get('stacchi_libro', ()))
+    joins = set(ep.get('unisci_libro', ()))
+    valid = set(range(2,len(body)+1))
+    if not (pauses | joins) <= valid or pauses & joins:
+        raise ValueError("Stacchi o unioni da controllare per " + ep['id'])
+    blocks = []
+    for n, phrase in enumerate(body, 1):
+        if n in joins:
+            if phrase.lstrip().startswith('«') or blocks[-1][1].lstrip().startswith('«'):
+                raise ValueError("Mantieni i dialoghi a capo in " + ep['id'])
+            first, previous = blocks[-1]
+            blocks[-1] = (first, previous+' '+phrase)
+        else:
+            blocks.append((n, phrase))
     previous_dialogue = False
-    for p in body:
+    for i,(n,p) in enumerate(blocks):
         dialogue = p.lstrip().startswith('«')
         exchange = dialogue and previous_dialogue
+        scene = n in pauses or (not pauses and not dialogue and previous_dialogue)
         previous_dialogue = dialogue
-        emphasis = p.strip() in (ep.get('citazione', ep.get('domanda', '')).strip(),
-                                 'L’ho chiamato Dubbio.')
-        face = 'LoraB' if emphasis else 'Lora'
-        paragraph = wrap(p, face, BODY, W-2*M)
+        inset = 17 if dialogue else 0
+        closing = (i == len(blocks)-1 and len(blocks)>1 and
+                   width(p,'Fine',19)<W-2*M-inset-35)
+        face, size = ('Fine',19) if closing else ('Lora',BODY)
+        hanging = width('«',face,size) if dialogue else 0
+        paragraph = wrap(p, face, size, W-2*M-inset-hanging, story=True)
         for j, line in enumerate(paragraph):
-            if j == 0:
-                lines.append(Riga(line, face, .35 if exchange else 1, 6 if exchange else 0))
+            if j:
+                penalty = 1600 if j == 1 or j == len(paragraph)-1 else 125
+                lines.append(Riga(line,face,0,penalty,inset+hanging,size))
             else:
-                orphan = j == 1 or j == len(paragraph)-1
-                lines.append(Riga(line, face, 0, 1600 if orphan else 125))
+                pad = END_GAP if closing else SCENE if scene else 0
+                penalty = 2500 if closing else 0 if scene else 9 if exchange else 2
+                lines.append(Riga(line,face,pad,penalty,inset,size))
     if not lines:
         raise ValueError('Puntata senza testo')
     # Per ciascun inizio scegli il minor numero di pagine, poi la ripartizione
@@ -114,7 +160,7 @@ def impagina(ep):
         used = 0
         for hi in range(lo+1, n+1):
             if hi > lo+1:
-                used += 17.5 + 1.5 * lines[hi-1].pad
+                used += LEADING + lines[hi-1].pad
             if used > room:
                 break
             pages, cost, _ = plans[hi]
@@ -142,8 +188,8 @@ class Libro:
             raise ValueError('Aggiungere almeno una puntata prima di stampare.')
         for face,path in FILES.items():
             pdfmetrics.registerFont(TTFont(face,str(self.out/'font'/path)))
+        matita(self.out/'font')
         self.gruppi = indice(self.data)
-        self.capitoli = {ep['id']: label for label, gruppo in self.gruppi for ep in gruppo}
         self.aperture = {gruppo[0]['id']: i for i,(label,gruppo) in enumerate(self.gruppi) if label}
         self.fogli = {}
         self.pagine = {}
@@ -237,43 +283,107 @@ class Libro:
         self.text(W/2,883,('Edizione del '+self.data['edizione']).upper(),'SansB',10.7,GRAY,'center',1.8)
         self.c.showPage()
 
-    def running(self, ep, opening=False, comic=False):
-        self.brand(M,45,22)
-        key = ep['id']
-        label = self.capitoli[key] if opening else ''
-        if not label:
-            label = puntata(ep) + '   /   ' + titolo(ep)
-        label = label.upper()
-        size = fit(label,'SansB',10.2,W-2*M-105,.95)
-        self.text(W-M,43,label,'SansB',size,GRAY,'right',.95)
-        self.rule(60)
-        self.rule(H-60)
-        page = self.c.getPageNumber()
-        right = page % 2 == 1
-        self.text(W-M if right else M,H-34,str(page),'SansB',12,K,'right' if right else 'left')
-        url = SITE + key + '.html'
-        x = W-135 if right else 135
-        self.text(x,H-34,'Indice','SansB',13,GRAY,'center')
-        self.c.linkRect('Indice','index'+str(self.rimandi[key]),(x-32,17,x+32,53),relative=0,thickness=0)
-        if comic:
-            self.web_link(M,H-34,url,'Racconto e corto' if ep.get('video') else 'Racconto','left')
-            if ep.get('link') or ep.get('lettori'):
-                self.web_link(W/2,H-34,url+'#lettori','Con i lettori',color=GRAY)
-        else:
-            self.web_link(W/2,H-34,url+'#testo','Leggi sul sito')
-            if ep.get('link'):
-                self.web_link(M if right else W-M,H-34,ep['link'],'Post su LinkedIn',
-                              'left' if right else 'right',GRAY,12.5)
+    def link_piede(self, right, url, label):
+        """Rimando discreto con freccia disegnata e area attiva più larga."""
+        y = H-29
+        left = right - width(label,'Sans',10.8) - 12
+        self.text(left,y,label,'Sans',10.8,FADE)
+        self.c.saveState()
+        self.c.setStrokeColor(HexColor(FADE))
+        self.c.setLineWidth(.82)
+        self.c.setLineCap(1)
+        self.c.setLineJoin(1)
+        self.c.line(right-6,29.5,right,35.5)
+        p = self.c.beginPath()
+        p.moveTo(right-5,35.5)
+        p.lineTo(right,35.5)
+        p.lineTo(right,30.5)
+        self.c.drawPath(p)
+        self.c.restoreState()
+        self.c.linkURL(url,(left-8,14,right+8,50),relative=0,thickness=0)
+        return left
 
-    def heading(self, ep):
+    def running(self, ep, opening=False, comic=False):
+        self.c.setFillColor(HexColor(PAPER))
+        self.c.rect(0,0,W,H,fill=1,stroke=0)
+        if not opening:
+            self.brand(M,49,21,ink=INK)
+            prefix = 'La striscia' if comic else puntata(ep)
+            label = (prefix + '    /    ' + titolo(ep)).upper()
+            size = fit(label,'SansB',9.3,W-2*M-100,.85)
+            self.text(W-M,47,label,'SansB',size,FADE,'right',.85)
+
+    def footer(self, ep, comic=False):
+        key = ep['id']
+        page = self.c.getPageNumber()
+        right = page%2
+        x = W-M if right else M
+        y = H-29
+        self.text(x,y,str(page),'Fraunces',13,INK,'right' if right else 'left')
+        index_x = x-50 if right else x+50
+        self.text(index_x,y,'Indice','Sans',10.8,FADE,'center')
+        self.c.linkRect('Indice','index'+str(self.rimandi[key]),
+                        (index_x-25,14,index_x+25,50),relative=0,thickness=0)
+        url = SITE + key + '.html'
+        edge = W-M-104 if right else W-M
+        if comic:
+            if ep.get('lettori'):
+                edge = self.link_piede(edge,url+'#lettori','Con i lettori')-25
+            self.link_piede(edge,url,'Racconto e corto' if ep.get('video') else 'Racconto')
+        else:
+            if ep.get('link'):
+                edge = self.link_piede(edge,ep['link'],'LinkedIn')-25
+            self.link_piede(edge,url+'#testo','Sul sito')
+
+    def heading(self, ep, illustration=True):
         self.running(ep, opening=True)
-        self.text(M,88,puntata(ep).upper(),'SansB',10.8,R,tracking=1.25)
-        self.text(W-M,88,ep['data'].upper(),'SansB',10.3,GRAY,'right',1.2)
+        label = 'PUNTATA ' + str(ep['numero']).zfill(2)
+        w = self.text(M,40,label,'SansB',10.1,PENCIL,tracking=1.6)
+        self.c.setFillColor(HexColor('#a89883'))
+        self.c.circle(M+w+12,H-36.5,1.15,fill=1,stroke=0)
+        self.text(M+w+24,40,ep['data'].upper(),'Sans',9.3,FADE,tracking=1.0)
         title = titolo(ep)
-        size = fit(title,'Fraunces',38,W-2*M,-.8)
-        self.text(M-1,127,title,'Fraunces',size,tracking=-.8)
+        measure = W-2*M-(134 if illustration else 0)
+        size = fit(title,'Fraunces',41,measure,-1.25)
+        t = self.c.beginText(M-1,H-84)
+        t.setFont('Fraunces',size)
+        t.setCharSpace(-1.25)
+        t.setFillColor(HexColor(INK))
+        if title.endswith(('?', '.', '!')):
+            t.textOut(title[:-1])
+            t.setFillColor(HexColor(PENCIL))
+            t.textOut(title[-1])
+        else:
+            t.textOut(title)
+        self.c.drawText(t)
         sub = titolo_racconto(ep)
-        self.text(M,152,sub,'Fine',fit(sub,'Fine',19,W-2*M),GRAY)
+        self.text(M,112,sub,'Caveat',fit(sub,'Caveat',24,measure),INK)
+        if illustration:
+            self.c.saveState()
+            self.c.setBlendMode('Multiply')
+            self.picture(ep['illustrazione'],W-M-117,23,117,96,ep.get('alt',''))
+            self.c.restoreState()
+
+    def impronta(self, x, y):
+        """Un piccolo segno tipografico alla fine del racconto."""
+        self.c.saveState()
+        self.c.translate(x,H-y)
+        self.c.rotate(-17)
+        self.c.setFillColor(HexColor(INK))
+        p = self.c.beginPath()
+        p.moveTo(-6,-3)
+        p.curveTo(-6,-1,-2.7,3,0,3)
+        p.curveTo(2.7,3,6,-1,6,-3)
+        p.curveTo(6,-6,3,-5.7,0,-5)
+        p.curveTo(-3,-5.7,-6,-6,-6,-3)
+        self.c.drawPath(p,fill=1,stroke=0)
+        for dx,dy,r in ((-6.5,3,27),(-2.6,7,12),(2.6,7,-12),(6.5,3,-27)):
+            self.c.saveState()
+            self.c.translate(dx,dy)
+            self.c.rotate(r)
+            self.c.ellipse(-1.7,-2.45,1.7,2.45,fill=1,stroke=0)
+            self.c.restoreState()
+        self.c.restoreState()
 
     def article(self, ep):
         key = ep['id']
@@ -285,8 +395,12 @@ class Libro:
         # illustrato riallinea l’ultimo foglio del testo alla pagina sinistra.
         opener = len(parts)%2 == 0
         if opener:
-            self.heading(ep)
+            self.heading(ep, illustration=False)
+            self.c.saveState()
+            self.c.setBlendMode('Multiply')
             self.picture(ep['illustrazione'],M-10,194,W-2*M+20,608,ep.get('alt', ''))
+            self.c.restoreState()
+            self.footer(ep)
             self.c.showPage()
         self.c.bookmarkPage('racconto-'+key, fit='Fit')
         for i, lines in enumerate(parts):
@@ -297,25 +411,30 @@ class Libro:
             y = CONT if i else FIRST
             if not i and opener:
                 sub = titolo_racconto(ep)
-                self.text(M,133,sub,'Fraunces',fit(sub,'Fraunces',33,W-2*M))
+                self.text(M,105,sub,'Fraunces',fit(sub,'Fraunces',33,W-2*M))
             pads = sum(line.pad for line in lines[1:])
             steps = len(lines)-1
-            free = LAST - y - 17.5*steps - 1.5*pads
-            # La pagina può respirare un poco di più se lo spazio lo consente.
-            ratio = min(1, max(0,free)/max(1,3.8*steps + 5.5*pads))
-            leading, gap = 17.5+3.8*ratio, 1.5+5.5*ratio
+            free = max(0,LAST-y-LEADING*steps-pads)
+            # Prima la leggibilità, poi le pause. Non dilatare le storie brevi.
+            ratio = min(1,free/max(1,4.3*steps+.98*pads))
+            leading = LEADING+4.3*ratio
             for j,line in enumerate(lines):
                 if j:
-                    y += leading + gap*line.pad
-                self.text(M,y,line.text,line.face,BODY,R if line.face == 'LoraB' else K)
+                    y += leading + line.pad*(1+.98*ratio)
+                x = M+line.inset
+                length = self.text(x,y,line.text,line.face,line.size,INK)
+                if line.pad == END_GAP:
+                    self.impronta(x+length+24,y-5)
             if y > LAST+.01:
                 raise ValueError('Testo fuori margine in ' + key)
+            self.footer(ep)
             self.c.showPage()
 
     def comic(self, ep):
         self.c.bookmarkPage('striscia-'+ep['id'], fit='Fit')
         self.running(ep, comic=True)
         self.picture(ep['fumetto'],M-3,80,W-2*M+6,H-160,ep.get('descrizione',''))
+        self.footer(ep,comic=True)
         self.c.showPage()
 
     def outline(self):

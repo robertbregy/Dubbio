@@ -9,7 +9,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from libro import BODY, Libro, titolo, titolo_racconto
+from libro import BODY, M, W, Libro, titolo, titolo_racconto, width
 
 
 def check(folder, data):
@@ -33,6 +33,12 @@ def check(folder, data):
         body = ' '.join((ep.get('racconto') or ep['testo']))
         written = ' '.join(line.text for part in book.fogli[ep['id']] for line in part)
         assert written == ' '.join(body.split()), ep['id']
+        for part in book.fogli[ep['id']]:
+            for line in part:
+                assert line.size >= 14
+                assert line.inset + width(line.text,line.face,line.size) <= W-2*M+.01
+        if len(book.fogli[ep['id']]) == 1:
+            assert ' '.join(body.split()) in pages[first-1], ep['id']
         page = strip+1
     assert page-1+len(book.indici) == len(pages)
     for key, group in book.gruppi:
@@ -58,6 +64,8 @@ with TemporaryDirectory() as scratch:
     # Ventisei puntate con gruppi non contigui, due testi molto lunghi
     # e un paragrafo di più pagine, senza aggiungere asset all’archivio.
     sample = deepcopy(stories[0])
+    sample.pop('stacchi_libro', None)
+    sample.pop('unisci_libro', None)
     stories.clear()
     for i in range(26):
         ep = deepcopy(sample)

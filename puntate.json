@@ -71,6 +71,7 @@
       "nota_corto": "Elio ha finito di raccontare. Io no.",
       "trascrizione": "media/natale.txt",
       "titolo_racconto": "Il giorno dopo Natale",
+      "stacchi_libro": [3, 5, 10, 14, 18, 22],
       "racconto": [
         "Ho fatto diciassette foto a mio figlio davanti all’albero. Nella prima aveva gli occhi chiusi. Nelle altre sedici cercava di togliermi il telefono di mano.",
         "Ho scelto la prima.",
@@ -204,6 +205,8 @@
       "dopo_corto": "Avevamo detto di tagliare la scena del rigatone.",
       "trascrizione": "media/eta.txt",
       "titolo_racconto": "Il quiz del nonno",
+      "stacchi_libro": [4, 9, 15, 19, 21, 28],
+      "unisci_libro": [33],
       "citazione": "Il sistema di controllo che temevo di più era in cucina a leggere il giornale.",
       "racconto": [
         "Avevo detto a mio figlio che per iscriversi era troppo piccolo.",
