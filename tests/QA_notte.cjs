@@ -12,7 +12,7 @@ assert.equal((html.match(/<a /g)||[]).length, 1);
 assert.equal((html.match(/<article>/g)||[]).length,journal.length);
 assert.ok(html.includes('Sta tornando. <span>Chiudi.</span>'));
 assert.ok(!html.includes('@@'));
-function test(referrer) {
+function test(referrer, pagina='secondo-dubbio.html') {
   const win = new EventTarget(), doc = new EventTarget();
   const shown = new Set(), exit = {href:'index.html#elio',click(){this.clicked=true}};
   const pages = Array.from(html.matchAll(/<template data-dal="([^"]+)">/g), m=>({
@@ -35,7 +35,7 @@ function test(referrer) {
   const parents = new Map(journal.flatMap(entry =>
     (entry.a_matita||[]).map(note=>[note.quando,entry.quando])));
   const run = new Function('window','document','Date','URL','location',src);
-  run(win,doc,{now:()=>now,parse:Date.parse},URL,new URL(url+'secondo-dubbio.html'));
+  run(win,doc,{now:()=>now,parse:Date.parse},URL,new URL(url+pagina));
   assert.equal(shown.size,0);
   const future=journal.flatMap(entry=>[entry,...(entry.a_matita||[])])
     .filter(entry=>Date.parse(entry.quando)>now)
@@ -67,5 +67,10 @@ function test(referrer) {
   return exit.href;
 }
 for (const ref of ['', 'https://example.org/','https://robertbregy.github.io/altro/','https://robertbregy.github.io/Dubbio/secondo-dubbio.html']) assert.equal(test(ref),'index.html#elio');
-for (const path of ['natale.html','verifica-eta.html','index.html','']) assert.equal(test(url+path),url+path+'#elio');
+const foglio = 'secondo-dubbio-buona-la-prima.html';
+for (const path of ['natale.html','verifica-eta.html','index.html','']) {
+  assert.equal(test(url+path),url+path+'#dubbio');
+  assert.equal(test(url+path, foglio),url+path+'#elio');
+}
+assert.equal(test('',foglio),'index.html#elio');
 console.log('OK · Taccuino, date di apertura, secondo accesso, uscita ed Esc');

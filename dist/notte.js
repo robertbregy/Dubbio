@@ -29,14 +29,16 @@
   });
 
   const uscita = document.querySelector('footer a');
-  // Si torna al ritratto che ha fatto da ingresso. Link diretto o referrer
-  // assente: il collegamento statico riporta allo stesso ritratto in home.
+  // Dal ritratto del gatto si entra direttamente nel taccuino.
+  // «Buona la prima» e gli accessi senza provenienza conservano l’uscita da Elio.
   if (document.referrer) {
     const da = new URL(document.referrer);
     const qui = new URL('.', location.href);
     if (da.origin === qui.origin && new URL('.', da).href === qui.href &&
         da.pathname !== location.pathname && /(?:\/|\/[a-z0-9-]+\.html)$/.test(da.pathname)) {
-      da.hash = 'elio';
+      const dalGatto = qui.pathname + 'secondo-dubbio.html' === location.pathname &&
+        da.pathname !== qui.pathname + 'secondo-dubbio-buona-la-prima.html';
+      da.hash = dalGatto ? 'dubbio' : 'elio';
       uscita.href = da.href;
     }
   }

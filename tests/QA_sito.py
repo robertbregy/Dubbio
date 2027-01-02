@@ -93,7 +93,20 @@ for name,page in pages.items():
         assert all(page.labels) and len(set(page.labels))==len(page.labels), name
     lettura = name in ('index.html',*(p['id']+'.html' for p in eps))
     assert page.links.count(foglio) == int(lettura), name
-    assert page.links.count('secondo-dubbio.html') == int(name == foglio), name
+    assert page.links.count('secondo-dubbio.html') == (2 if lettura else int(name == foglio)), name
+    if lettura:
+        markup = page.file.read_text(encoding='utf8')
+        saluto = markup.split('<div class="farewell wrap">',1)[1].split('</div>',1)[0]
+        assert 'href="secondo-dubbio.html" rel="nofollow"' in saluto and 'src="gatto.svg"' in saluto.split('</a>',1)[0]
+        gatto = markup.split('<article id="dubbio">',1)[1].split('</article>',1)[0]
+        assert gatto.count('<a ') == 1 and 'href="secondo-dubbio.html"' in gatto
+        ingresso = gatto.split('<a ',1)[1].split('</a>',1)[0]
+        assert 'rel="nofollow"' in ingresso and 'aria-label="Dubbio · Sfoglia il taccuino"' in ingresso
+        assert 'media/ritratti.webp' in ingresso and ingresso.endswith('>Dubbio')
+        assert 'Secondo Elio' not in ingresso
+        assert 'secondo-dubbio' not in markup.split('id="voci">',1)[1].split('</nav>',1)[0]
+        elio = markup.split('<article id="elio">',1)[1].split('</article>',1)[0]
+        assert f'href="{foglio}" rel="nofollow">Secondo Dubbio</a>' in elio
     if name == foglio:
         leaf = page.file.read_text(encoding='utf-8')
         assert 'noindex,nofollow' in leaf and 'og:image' not in leaf

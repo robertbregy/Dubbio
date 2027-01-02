@@ -281,22 +281,28 @@ html[data-anteprima] :is(.share,.clipshare,[data-send]){display:none!important}
 
 .cast{padding-block:var(--gap)}
 .portraits{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,3.15vw,3.25rem);margin:2rem 0}
-.portraits article{display:grid;grid-template-columns:auto 1fr;gap:1.25rem;align-items:center;align-content:start;border-top:1px solid var(--line);padding-top:1.5rem}
-.portrait{width:clamp(4rem,7.4vw,6.3rem);aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative}
+.portraits article{--ritratto:clamp(4rem,7.4vw,6.3rem);--spazio:1.25rem;display:grid;grid-template-columns:auto 1fr;gap:var(--spazio);align-items:center;align-content:start;border-top:1px solid var(--line);padding-top:1.5rem}
+.portrait{width:var(--ritratto);height:var(--ritratto);border-radius:50%;overflow:hidden;position:relative}
 .portrait img{width:300%;max-width:none;height:100%;position:absolute;left:0;top:0}
+/* Nome e ritratto sono un solo link. La voce di Elio resta fuori. */
+#dubbio .profilo{position:relative;grid-column:1/-1;min-height:var(--ritratto);padding-left:calc(var(--ritratto) + var(--spazio));display:flex;flex-direction:column;justify-content:center}
+#dubbio .portrait{position:absolute;left:0;top:50%;transform:translateY(-50%)}
 #dubbio .portrait img{left:-100%}
+#dubbio h3 a{padding:.45em 0 .12em;text-decoration:underline dotted var(--red);text-decoration-thickness:1.5px;text-underline-offset:.16em}
+#dubbio h3 a:hover,#dubbio h3 a:focus-visible,#dubbio h3 a:active{color:var(--red);text-decoration-style:solid}
+#dubbio h3 a:hover .portrait,#dubbio h3 a:focus-visible .portrait,#dubbio h3 a:active .portrait{outline:2px solid var(--red);outline-offset:3px}
 #figlio .portrait img{left:-200%}
 .portraits h3{font:700 clamp(1.65rem,2.38vw,2rem)/1.15 var(--title);letter-spacing:-.04em}
 .speaker{color:var(--red);font-weight:bold;margin-top:.25rem}
 .portraits article>p{grid-column:1/-1;font:1.13rem/1.6 var(--text)}
 @media(max-width:990px){
-  .portraits article{gap:1rem}
+  .portraits article{--spazio:1rem}
   .portraits article>p{font-size:1.05rem}
   .speaker{font-size:.9rem}
 }
 @media(max-width:790px){
   .portraits{grid-template-columns:1fr}
-  .portrait{width:5.25rem}
+  .portraits article{--ritratto:5.25rem}
   .portraits h3{font-size:1.9rem}
 }
 
@@ -371,7 +377,8 @@ html[data-anteprima] :is(.share,.clipshare,[data-send]){display:none!important}
 .panels button{min-height:44px}
 .continue em{display:block;max-width:36rem;color:var(--muted);font-size:1.05rem;margin-top:.6rem}
 .farewell{display:flex;align-items:center;justify-content:center;gap:1rem;padding-bottom:2.6rem}
-.farewell img{flex:none}
+.farewell a{display:block;flex:none;border-radius:50%}
+.farewell a:hover,.farewell a:active{outline:2px dotted var(--red);outline-offset:3px}
 @keyframes sleepy{50%{transform:rotate(-12deg) scale(1.1)}}
 @media(prefers-reduced-motion:no-preference){.sleepy{animation:sleepy 2s ease-in-out}}
 .screen,.content{position:relative}

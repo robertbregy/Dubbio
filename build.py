@@ -320,8 +320,9 @@ def build(p, mode="", quote=None):
 <article id="elio"><div class="portrait"><img src="{resource("media/ritratti.webp")}" alt="" loading="lazy"></div>
 <div><h3>Elio</h3><p class="speaker"><a href="secondo-dubbio-buona-la-prima.html" rel="nofollow">Secondo Dubbio</a></p></div>
 <p>«È il papà che abita a casa mia. A tavola dice sempre a suo figlio di mettere via il telefono. Ieri il bambino gli ha chiesto che ore fossero. Elio ha preso il telefono. Sono passati venti minuti e ancora non sappiamo che ore sono.»</p></article>
-<article id="dubbio"><div class="portrait"><img src="{resource("media/ritratti.webp")}" alt="" loading="lazy"></div>
-<div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>
+<article id="dubbio"><div class="profilo">
+<h3><a href="secondo-dubbio.html" rel="nofollow" aria-label="Dubbio · Sfoglia il taccuino"><span class="portrait"><img src="{resource("media/ritratti.webp")}" alt="" loading="lazy"></span>Dubbio</a></h3>
+<p class="speaker">Secondo Elio</p></div>
 <p>«L’ho disegnato per fare gli auguri di Natale. Il giorno dopo è uscito dallo schermo e si è seduto sul tasto Invio. Per farlo spostare devo spiegargli cosa sto per mandare e a chi. A volte, quando ho finito di spiegarglielo, cancello tutto.»</p></article>
 <article id="figlio"><div class="portrait"><img src="{resource("media/ritratti.webp")}" alt="Il bambino di spalle." loading="lazy"></div>
 <div><h3>Il figlio</h3><p class="speaker">Con parole sue</p></div>
@@ -361,7 +362,7 @@ def build(p, mode="", quote=None):
 </section>
 {contents}
 </main>
-<div class="farewell wrap"><img src="gatto.svg" width="54" height="47" alt="Dubbio">{e(p.get('congedo',''))}</div>
+<div class="farewell wrap"><a href="secondo-dubbio.html" rel="nofollow" aria-label="Dubbio · Sfoglia il taccuino"><img src="gatto.svg" width="54" height="47" alt="Dubbio"></a>{e(p.get('congedo',''))}</div>
 <footer class="wrap">{logo}<span>Una rubrica di {author}</span><a href="#inizio">Torna in alto</a></footer>
 {viewer()}
 <span id="notice" role="status"></span></body></html>'''
