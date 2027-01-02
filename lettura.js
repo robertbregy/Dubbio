@@ -50,7 +50,7 @@ document.addEventListener('keydown', ev => {
 function reveal(hash) {
   if (!hash) return;
   if (document.body.classList.contains('front') &&
-      /^#(?:testo|striscia|originale|lettori|discussione|scambio-\d+|riga-\d+)$/.test(hash)) {
+      /^#(?:testo|striscia|trascrizione-striscia|originale|lettori|discussione|scambio-\d+|riga-\d+)$/.test(hash)) {
     location.replace(document.body.dataset.story + '.html' + hash);
     return;
   }
@@ -69,12 +69,13 @@ document.addEventListener('click', event => {
 const viewer = find('#viewer');
 const notice = find('#notice');
 let timeout;
-function notify(message) {
+function notify(message, duration = 3200) {
   notice.textContent = message;
   clearTimeout(timeout);
-  timeout = setTimeout(()=>notice.textContent='',3200);
+  timeout = setTimeout(()=>notice.textContent='',duration);
 }
 for (const btn of document.querySelectorAll('.share')) {
+  if (document.documentElement.hasAttribute('data-anteprima')) continue;
   const thread = btn.closest('.list details');
   const target = thread || btn.closest('#originale');
   const network = ['http:', 'https:'].includes(location.protocol);
