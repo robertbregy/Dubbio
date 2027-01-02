@@ -337,17 +337,20 @@ dialog::backdrop{background:#12110fed}
   .voices .list p{font-size:1.06rem;max-width:100%}
 }
 
-/* La scritta resta visibile anche senza animazioni o JavaScript. */
-@font-face{font-family:Caveat;src:url(font/caveat/Caveat-Bold.woff) format("woff");font-weight:700;font-display:swap}
-.logo small{white-space:nowrap;letter-spacing:.025em;line-height:1.45}
-.ink{display:inline-block;position:relative;color:var(--red);transform:rotate(-5deg);font:700 1.62em/.8 Caveat,cursive;letter-spacing:-.045em;margin-right:.09em}
-.ink svg{width:100%;position:absolute;left:0;bottom:-.09em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linejoin:round;stroke-linecap:round}
+/* Correzione a penna, fuori dal flusso del titolo */
+.ink{position:relative;opacity:0;pointer-events:none;transition:opacity .32s}
+.ink svg{position:absolute;overflow:visible;fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ink .hand{width:2.32em;left:-.16em;bottom:1.08em;transform:rotate(-7deg)}
+.ink .insert{width:.56em;left:-.12em;top:.9em}
+.logo.marked .ink{opacity:1;transition:none}
+.logo.marked .ink path{stroke-dasharray:1;animation:pen .14s ease-out both}
+.logo.marked .hand path{animation-duration:.6s;animation-delay:.14s}
+.logo.marked .hand path+path{animation-duration:.06s;animation-delay:.74s}
 @keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:no-preference){
-  .logo.marked .ink path,.single .logo:is(:hover,:focus-visible) .ink path{stroke-dasharray:1;animation:pen .45s ease-out both}
+@media(prefers-reduced-motion:reduce){
+  .logo .ink{transition:none}
+  .logo.marked .ink path{animation:none}
 }
-.book-series{display:block;font-size:.58em;letter-spacing:-.04em;line-height:1.45;white-space:nowrap}
-.book-series .ink{font-size:1.35em}
 
 /* Vignette e uscite dai corti */
 .quotes{padding-block:var(--gap);border-top:1px solid var(--line)}
