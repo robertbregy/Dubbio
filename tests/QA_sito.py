@@ -13,7 +13,8 @@ from serie import verifica_indirizzi
 dist = root / 'dist'
 eps = json.loads((root / 'puntate.json').read_text(encoding='utf-8'))['puntate']
 verifica_indirizzi(eps)
-for nome in ['index','vignette','secondo-dubbio',eps[0]['id'],'corto-'+eps[0]['id']]:
+foglio = 'secondo-dubbio-buona-la-prima.html'
+for nome in ['index','vignette','secondo-dubbio',foglio[:-5],eps[0]['id'],'corto-'+eps[0]['id']]:
     probe = deepcopy(eps)
     probe[-1]['id'] = nome
     try:
@@ -84,8 +85,14 @@ for name,page in pages.items():
         n+=1
     if page.labels and not name.startswith('dubbio-'):
         assert all(page.labels) and len(set(page.labels))==len(page.labels), name
-    if name not in ('index.html',*(p['id']+'.html' for p in eps)):
-        assert 'secondo-dubbio.html' not in page.links
+    lettura = name in ('index.html',*(p['id']+'.html' for p in eps))
+    assert page.links.count(foglio) == int(lettura), name
+    assert page.links.count('secondo-dubbio.html') == int(name == foglio), name
+    if name == foglio:
+        leaf = page.file.read_text(encoding='utf-8')
+        assert 'noindex,nofollow' in leaf and 'og:image' not in leaf
+        assert leaf.count('<article>') == 1 and '<h2>Buona la prima</h2>' in leaf
+        assert 'Sta tornando.' in leaf and 'Dubbio.pdf' not in leaf
     for action in page.acts:
         src = action.get('data-film',action.get('src','')).split('?')[0]
         ep = next(p for p in eps if p['id']==action.get('data-slug',page.story))
@@ -102,7 +109,7 @@ for p in reversed(eps):
     assert 'vignette.html' in page.links and '#originale' not in page.links
     assert all('riga-'+str(i+1) in page.ids for i,_ in enumerate(p['racconto']))
     assert 'originale' in page.ids and 'puntate' in page.ids
-    assert page.links.count('secondo-dubbio.html')==1
+    assert page.links.count(foglio)==1
     assert 'data-film=' in page.file.read_text().split('class="story-end"')[1].split('</article>')[0] or not p.get('video')
 assert pages['index.html'].panels == all_panels[:3]
 assert Counter(pages['vignette.html'].panels)==Counter(all_panels)

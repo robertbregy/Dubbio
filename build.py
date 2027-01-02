@@ -290,7 +290,7 @@ def build(p, mode="", quote=None):
 <h2 id="personaggi">I personaggi<span class="red">.</span></h2>
 <div class="portraits">
 <article id="elio"><div class="portrait"><img src="{webp("media/risposta-aperta.jpg")}" alt="" loading="lazy"></div>
-<div><h3>Elio</h3><p class="speaker"><a href="secondo-dubbio.html" rel="nofollow">Secondo Dubbio</a></p></div>
+<div><h3>Elio</h3><p class="speaker"><a href="secondo-dubbio-buona-la-prima.html" rel="nofollow">Secondo Dubbio</a></p></div>
 <p>«È il papà che abita a casa mia. A tavola dice sempre a suo figlio di mettere via il telefono. Ieri il bambino gli ha chiesto che ore fossero. Elio ha preso il telefono. Sono passati venti minuti e ancora non sappiamo che ore sono.»</p></article>
 <article id="dubbio"><div class="portrait"><img src="{webp('media/quiz.jpg',320)}" alt="" loading="lazy"></div>
 <div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>

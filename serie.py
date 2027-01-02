@@ -4,7 +4,7 @@ import re
 
 def verifica_indirizzi(puntate):
     """Una sola pagina per indirizzo. Fallire prima di scrivere qualsiasi file."""
-    pagine = {'index', 'secondo-dubbio', 'vignette'}
+    pagine = {'index', 'secondo-dubbio', 'secondo-dubbio-buona-la-prima', 'vignette'}
     numeri = set()
     def riserva(nome):
         if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', nome) or nome in pagine:
