@@ -20,6 +20,11 @@ for p in eps:
     assert p['link'].startswith('https://')
     if 'in_evidenza' in p:
         assert 1 <= p['in_evidenza'] <= len(p['lettori'])
+    for number, replies in p.get('repliche', {}).items():
+        if number not in {str(i) for i in range(1, len(p['lettori']) + 1)}:
+            raise ValueError(f"Scambio {number} inesistente in {p['id']}")
+        if not all(isinstance(pair, list) and len(pair) >= 2 for pair in replies):
+            raise ValueError(f"Replica incompleta nello scambio {number} di {p['id']}")
     for k in ('illustrazione','fumetto','video','trascrizione','manifesto'):
         if p.get(k) and not (dist/p[k]).is_file():
             raise FileNotFoundError(p[k])
@@ -149,12 +154,17 @@ def archive(current, home):
 
 def conversation(p):
     # Gli ancoraggi seguono l’ordine originale, indipendente dalla domanda in evidenza.
-    def exchange(n,row):
-        topic, opening, *reply = row
+    def turn(opening, *reply):
         paragraphs = ''.join(f'<p>{e(t)}</p>' for t in reply)
+        return f'<p>{e(opening)}</p><div class="answer"><b>Robert</b>{paragraphs}</div>'
+    def exchange(n,row):
+        topic, *first = row
+        # Le repliche successive restano nello stesso scambio, con un solo link.
+        replies = p.get('repliche', {}).get(str(n), [])
+        body = turn(*first) + ''.join(turn(*pair) for pair in replies)
         selected=' open' if n==p.get('in_evidenza') else ''
         return f'''<details id="scambio-{n}"{selected}><summary>{e(topic)}</summary>
-        <p>{e(opening)}</p><div class="answer"><b>Robert</b>{paragraphs}</div>
+        {body}
         <button type="button" class="link share" aria-label="Condividi lo scambio · {e(topic)}" hidden>{icon('condividi')}Condividi lo scambio</button></details>'''
     rows=list(enumerate(p['lettori'],1))
     if p.get('in_evidenza'):

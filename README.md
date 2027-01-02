@@ -69,6 +69,8 @@ I caratteri Fraunces, DM Sans e Lora sono distribuiti con le rispettive licenze 
 
 ## Note di redazione
 
+Quando una conversazione prosegue, usare `repliche` nella puntata corrispondente. La chiave è il numero originale dello scambio in `lettori`, partendo da 1. Aggiungere in ordine una lista per ogni replica, con il nuovo intervento anonimizzato seguito dai paragrafi della risposta. Lo scambio mantiene lo stesso indirizzo e conta una sola volta nell’indice.
+
 A ogni aggiornamento del sito, aggiornare anche «Secondo Dubbio». Aggiungere un appunto o rielaborare quelli in programma in `taccuino.json`, poi rigenerare e verificare la pagina segreta. Dubbio sceglie i propri argomenti e pubblica a intervalli irregolari, indipendentemente dalle puntate di Elio. Le sue annotazioni a margine restano rarissime, imprevedibili e graffianti.
 
 Il taccuino del gatto si raggiunge dal nome del narratore sotto il ritratto di Elio. Rimane fuori dai menu, dal PDF e dalle anteprime social. La richiesta di esclusione dai motori di ricerca non rende privati i file.
