@@ -233,7 +233,9 @@
   // Un tratto di matita solo se il lettore si è fermato sulla frase giusta.
   function preparePen(ticket) {
     const choices = document.querySelectorAll('.prose [data-graffio]');
-    if (!choices.length || typeof IntersectionObserver === 'undefined') return;
+    // La pagina iniziale conosce soltanto il numero di righe disponibili.
+    const count = choices.length || Number(document.body.dataset.margini);
+    if (!count || typeof IntersectionObserver === 'undefined') return;
     const free = () => {
       try {
         const now = Date.now();
@@ -243,7 +245,7 @@
     };
     if (!free()) return;
     if (!ticket) {
-      ticket = {story:document.body.dataset.story, index:Math.floor(Math.random() * choices.length),
+      ticket = {story:document.body.dataset.story, index:Math.floor(Math.random() * count),
                 expires:Date.now() + halfHour};
       try { sessionStorage.setItem(pendingPen, JSON.stringify(ticket)); } catch {}
     }

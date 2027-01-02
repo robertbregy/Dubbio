@@ -116,8 +116,26 @@ for p in reversed(eps):
         return percorso+'?v='+impronta(dist/percorso)[:10]
     assert page.links.count(versionato(originale)) == 2
     assert page.links.count(versionato(copia)) == 1
-    assert page.links.count(versionato('media/ritratti.webp')) == 2
+    assert page.links.count(versionato('media/ritratti.webp')) == 3
     assert 'data-film=' in page.file.read_text().split('class="story-end"')[1].split('</article>')[0] or not p.get('video')
+home = pages['index.html']
+assert not {'testo','lettori','striscia','originale'}.intersection(home.ids)
+marks = pages[eps[-1]['id']+'.html'].file.read_text().count('data-graffio=')
+assert f'data-margini="{marks}"' in home.file.read_text()
+assert {'puntate', 'libro', 'chi'}.issubset(home.ids)
+for ep in eps:
+    for section in ['testo','striscia'] + (['lettori'] if ep.get('lettori') else []):
+        assert ep['id']+'.html#'+section in home.links
+for page in [home]+[pages[ep['id']+'.html'] for ep in eps]:
+    markup = page.file.read_text()
+    assert 'Le DISavventure di Dubbio, pagina iniziale' in markup
+    assert markup.count('class="ink">DIS<svg') == 3
+    nav = markup.split('id="voci">')[1].split('</nav>')[0]
+    assert '>Vignette</a>' in nav and '>Racconto</a>' in nav and foglio not in nav
+    assert ('>Con i lettori</a>' in nav) == ('#lettori' in nav)
+    assert 'href=""' not in markup
+    assert ('id="cerca-puntata"' in markup) == (len(eps) >= 6)
+    assert ('class="past-issues"' in markup) == (len(eps) > 3)
 assert pages['index.html'].panels == all_panels[:3]
 assert Counter(pages['vignette.html'].panels)==Counter(all_panels)
 print(f'OK · {len(pages)} pagine, {n} destinazioni, {len(all_panels)} vignette, integrità degli indirizzi e note dopo i titoli.')

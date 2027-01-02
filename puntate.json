@@ -1,9 +1,9 @@
 {
   "edizione": "31 dicembre 2026",
-  "titolo": "Le avventure di Dubbio",
+  "titolo": "Le DISavventure di Dubbio",
   "sottotitolo": "Il gatto nero che ti attraversa lo schermo.",
   "autore": "Robert Bregy",
-  "tagli_anteprime": {"minorenne": [266, 0.24], "la-nonna": [321, 0.43]},
+  "tagli_anteprime": {"minorenne": [281, 0.20], "la-nonna": [336, 0.43], "il-permesso": [314, 0.58]},
   "capitoli": [
     {
       "titolo": "Genitori, figli e altri dispositivi",
@@ -14,7 +14,7 @@
     {
       "id": "natale",
       "scene": {
-        "la-nonna": "Dubbio, col berretto di Natale, guarda Elio di traverso.",
+        "la-nonna": "Dubbio, col berretto di Natale, guarda di traverso. Sul tavolo un biscotto a forma di stella.",
         "il-permesso": "Il bambino inquadra Dubbio con il telefono. Il gatto alza la zampa."
       },
       "in_evidenza": 1,
@@ -125,7 +125,7 @@
     },
     {
       "id": "verifica-eta",
-      "scene": {"minorenne": "Sul telefono compare «Verifica la tua età». Dubbio trattiene il portafoglio che Elio sta per aprire."},
+      "scene": {"minorenne": "Sul telefono compare «Verifica la tua età». Dubbio tiene una zampa sul portafoglio mentre Elio allunga la mano."},
       "in_evidenza": 5,
       "numero": 1,
       "data": "29 dicembre 2026",

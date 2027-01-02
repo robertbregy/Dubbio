@@ -9,7 +9,7 @@ const LAST='dubbio:ultima-visita', QUIET='dubbio:riposo', PEN='dubbio:matita';
 const D=86_400_000,H=D/24,NOW=Date.UTC(2026,11,31,8), WIN=.09,PAW=.105,TICKET='dubbio:matita-in-attesa';
 function known(){return new Map([[LAST,String(NOW-D)]])}
 function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=false,blocked=false,
-                standalone=false,count=3,width=390,session=new Map(),story='natale',sessionOff=false,link=true}={}){
+                standalone=false,count=3,margini=0,width=390,session=new Map(),story='natale',sessionOff=false,link=true}={}){
   const doc=new EventTarget(),win=new EventTarget(),motion=new EventTarget();motion.matches=reduce;
   const poses=[], marks=[], obs=new Set(),jobs=new Set(),randoms=[];
   const node=(top,id)=> {
@@ -27,7 +27,7 @@ function visit({chance=WIN,rest=.5,now=NOW,data=known(),reduce=false,hidden=fals
   const door=Object.assign(node(5000,'secondo'),{href:'secondo-dubbio.html',textContent:'Secondo Dubbio'});
   const els={'#viewer':viewer,'.farewell img':standalone?null:cat,'header .logo img':logo,
     '#elio .speaker a':link&&!standalone?door:null};
-  doc.body={dataset:{story}};doc.documentElement={clientWidth:width};doc.hidden=hidden;
+  doc.body={dataset:{story,margini}};doc.documentElement={clientWidth:width};doc.hidden=hidden;
   doc.querySelector=sel=>els[sel]??null;
   doc.querySelectorAll=sel=>sel==='.prose [data-graffio]'?targets:[];
   function timer(cb,ms,loop=false){
@@ -142,7 +142,7 @@ assert.equal(show(visit({data:d,now:NOW+100*22000+H/2})).marks.length,1);
 console.log('OK: 100 fast navigations do not roll again; a new visit is eligible after 30 minutes');
 {
   const story='verifica-eta';
-  const home=visit({story,rest:.85}), {data,session}=home;
+  const home=visit({story,rest:.85,count:0,margini:3}), {data,session}=home;
   const ticket=JSON.parse(session.get(TICKET));
   assert.deepEqual(ticket,{story,index:2,expires:NOW+H/2});
   home.see(1);home.tick(500);home.close();home.tick(10_000);
