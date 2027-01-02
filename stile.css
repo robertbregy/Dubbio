@@ -180,6 +180,7 @@ dialog::backdrop{background:#12110fed}
 .script summary{font:700 1rem DM,sans-serif;padding:1rem 0}
 .script p{font:1.08rem/1.6 var(--text)}
 .episode strong,.episode h3 a span{color:var(--red)}
+.episode h3 a span,.continue b span{font-family:DM,Arial,sans-serif}
 .archive{padding-block:2.4rem}
 .archive ul{margin-top:.65rem}
 .archive .group-title{margin:2.5rem 0 0}
@@ -274,9 +275,9 @@ dialog::backdrop{background:#12110fed}
 .portraits{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.5rem,3.15vw,3.25rem);margin:2rem 0}
 .portraits article{display:grid;grid-template-columns:auto 1fr;gap:1.25rem;align-items:center;align-content:start;border-top:1px solid var(--line);padding-top:1.5rem}
 .portrait{width:clamp(4rem,7.4vw,6.3rem);aspect-ratio:1;border-radius:50%;overflow:hidden;position:relative}
-.portrait img{width:200%;max-width:none;position:absolute;right:0;top:0}
-#dubbio img{width:206%;right:-42%;top:-22%}
-#figlio img{width:552%;left:-5%;top:-109%}
+.portrait img{width:300%;max-width:none;height:100%;position:absolute;left:0;top:0}
+#dubbio .portrait img{left:-100%}
+#figlio .portrait img{left:-200%}
 .portraits h3{font:700 clamp(1.65rem,2.38vw,2rem)/1.15 var(--title);letter-spacing:-.04em}
 .speaker{color:var(--red);font-weight:bold;margin-top:.25rem}
 .portraits article>p{grid-column:1/-1;font:1.13rem/1.6 var(--text)}
@@ -336,20 +337,17 @@ dialog::backdrop{background:#12110fed}
   .voices .list p{font-size:1.06rem;max-width:100%}
 }
 
-/* Correzione a penna, fuori dal flusso del titolo */
-.ink{position:relative;opacity:0;pointer-events:none;transition:opacity .32s}
-.ink svg{position:absolute;overflow:visible;fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
-.ink .hand{width:2.32em;left:-.16em;bottom:1.08em;transform:rotate(-7deg)}
-.ink .insert{width:.56em;left:-.12em;top:.9em}
-.logo.marked .ink{opacity:1;transition:none}
-.logo.marked .ink path{stroke-dasharray:1;animation:pen .14s ease-out both}
-.logo.marked .hand path{animation-duration:.6s;animation-delay:.14s}
-.logo.marked .hand path+path{animation-duration:.06s;animation-delay:.74s}
+/* La scritta resta visibile anche senza animazioni o JavaScript. */
+@font-face{font-family:Caveat;src:url(font/caveat/Caveat-Bold.woff) format("woff");font-weight:700;font-display:swap}
+.logo small{white-space:nowrap;letter-spacing:.025em;line-height:1.45}
+.ink{display:inline-block;position:relative;color:var(--red);transform:rotate(-5deg);font:700 1.62em/.8 Caveat,cursive;letter-spacing:-.045em;margin-right:.09em}
+.ink svg{width:100%;position:absolute;left:0;bottom:-.09em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linejoin:round;stroke-linecap:round}
 @keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){
-  .logo .ink{transition:none}
-  .logo.marked .ink path{animation:none}
+@media(prefers-reduced-motion:no-preference){
+  .logo.marked .ink path,.single .logo:is(:hover,:focus-visible) .ink path{stroke-dasharray:1;animation:pen .45s ease-out both}
 }
+.book-series{display:block;font-size:.58em;letter-spacing:-.04em;line-height:1.45;white-space:nowrap}
+.book-series .ink{font-size:1.35em}
 
 /* Vignette e uscite dai corti */
 .quotes{padding-block:var(--gap);border-top:1px solid var(--line)}
@@ -517,3 +515,92 @@ dialog::backdrop{background:#12110fed}
 @media(max-height:540px){
   .end{gap:.2rem}.end .after-credits{font-size:1.08rem;margin-bottom:.25rem}.end a{padding-block:.47rem}
 }
+
+
+/* Archivio in ordine di uscita, dalle puntate più recenti. */
+.archive{padding-block:clamp(1.8rem,3.5vw,3rem)}
+.archive .group-title{margin:1.4rem 0 .65rem;line-height:1.5;letter-spacing:.09em}
+.archive ul{margin:.75rem 0 0}
+.archive .episode{display:grid;grid-template-columns:5.5rem minmax(0,1fr) auto auto;gap:.2rem clamp(.9rem,2vw,2rem);align-items:center;margin:0;padding:.92rem 0;border-top:1px solid var(--line)}
+.archive .episode img{width:100%}
+.episode-title>span{font-size:.88rem;color:var(--muted)}
+.episode-title strong{white-space:nowrap}
+.archive .episode h3{margin:.18rem 0 0;font-size:clamp(1.45rem,2.1vw,1.9rem);overflow-wrap:anywhere}
+.episode-links{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(1rem,1.65vw,1.65rem)}
+.episode-links .line{display:inline-flex;align-items:center;gap:.2em;margin:0;min-height:2.75rem;font-size:.92rem;text-underline-offset:.2em;white-space:nowrap}
+.archive .episode .btn{margin:0;min-height:2.75rem;font-size:.92rem;padding:.65rem 1.05rem;gap:.5rem;white-space:nowrap}
+.archive .episode .btn span{font-variant-numeric:tabular-nums}
+.archive .past-issues{border-top:1px solid var(--line);border-bottom:0}
+.archive .past-issues summary{font:700 1rem/1.4 DM,Arial,sans-serif;letter-spacing:0;padding:1rem 0 .25rem}
+.archive .issue-search{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:1.2rem}
+.issue-search label,.issue-search button{font-size:.95rem;font-weight:700}
+.issue-search input{max-width:100%;width:18rem;min-height:2.8rem;border:1px solid var(--muted);border-radius:.3rem;padding:.5rem .85rem;color:inherit;background:var(--paper);font:inherit}
+.issue-search button{min-height:2.75rem}
+.issue-search span{font-size:.95rem;color:var(--muted)}
+.archive [hidden]{display:none!important}
+@media(max-width:1060px){
+  .archive .episode{grid-template-columns:5.4rem minmax(0,1fr) auto;row-gap:0;padding:.75rem 0 .35rem}
+  .archive .episode img,.archive .episode .btn{grid-row:1/3}
+  .episode-links{grid-area:2/2/3/3}
+  .archive .episode .btn{grid-column:3}
+}
+@media(max-width:790px){
+  .archive .episode{grid-template-columns:4.5rem minmax(0,1fr) auto;gap:.32rem .75rem;padding:.85rem 0 .6rem}
+  .archive .episode img{grid-row:1}
+  .episode-title{grid-area:1/2/2/-1;line-height:1.3}
+  .episode-title>span{font-size:.83rem}
+  .episode-links{grid-area:2/1/3/3}
+  .archive .episode .btn{grid-area:2/3/3/4;padding:.6rem .8rem}
+  .issue-search label{width:100%}
+  .issue-search input{flex:1 1 10rem;min-width:0}
+  .issue-search span:not(:empty){width:100%}
+}
+@media(max-width:560px){
+  .archive .episode{column-gap:.55rem}
+  .episode-links{column-gap:clamp(.6rem,3.4vw,1rem)}
+  .episode-links .line{font-size:.86rem}
+  /* Il lettore di schermo conserva il titolo e la durata del corto. */
+  .archive .episode .btn{font-size:0;gap:.35rem;padding:.45rem .65rem}
+  .archive .episode .btn .play{width:1rem;height:1rem}
+  .archive .episode .btn span{font-size:.87rem;padding:0;border:0}
+}
+@media(max-width:359px){
+  .archive .episode{grid-template-columns:3.6rem minmax(0,1fr) auto}
+  .episode-links .line{font-size:.81rem}
+  .archive .episode .btn{padding-inline:.45rem}
+}
+
+/* La copertina è un indice. Ogni racconto si legge al proprio indirizzo. */
+.front,.chapter{--gap:clamp(2rem,3.5vw,3.4rem)}
+.front .archive{border-top:0}
+.fold{border:0}
+.fold>summary{border-top:1px solid var(--line);font-size:clamp(1.55rem,2.6vw,2.1rem);padding-block:1.25rem;gap:1rem}
+.fold>summary small{font:700 .93rem/1.3 DM,sans-serif;color:var(--muted);letter-spacing:0}
+.fold>summary:after{margin-left:auto}
+.fold>.reader,.fold>.archive{padding-top:1.2rem;border:0}
+.fold>.cast{padding-top:1.2rem}
+.fold>.reader,.fold>.cast,.fold>.archive,.fold>.dark{scroll-margin-top:5rem}
+.chapter .farewell{margin-top:var(--gap)}
+@media(min-width:791px){
+ .front .hero{padding-block:clamp(1.75rem,3vw,3rem)}
+ .front .panels{max-width:62rem;margin-inline:auto}
+ .chapter .quotes .panels{max-width:46rem}
+ .chapter .quotes.count-1 .panels{grid-template-columns:minmax(0,20rem)}
+ .dark .spread{max-width:33rem}
+ .dark .duo{grid-template-columns:1fr 1.1fr;gap:5vw}
+}
+@media(max-width:790px){
+ .front .quotes:not(.count-1) .panels,.chapter .quotes:not(.count-1) .panels{
+   grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(81%,19rem);gap:1rem;
+   padding:.35rem;max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:.35rem;
+   overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent
+ }
+ .quotes .panels article{scroll-snap-align:start}
+ .archive .episode-links .line{margin:0}
+ .fold>summary small{font-size:.85rem}
+}
+/* Nelle schede la sezione aperta ha già il titolo del riepilogo. */
+.fold>.archive>h2,.fold>.cast>h2,.fold>.dark .eyebrow{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0
+}
+.fold>.archive .issue-group:first-child>.group-title,.fold>.cast>.portraits{margin-top:0}

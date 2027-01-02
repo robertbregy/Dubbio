@@ -15,7 +15,8 @@
 <style>
 main article{padding-bottom:clamp(1.8rem,3.6vw,3rem)}
 main article p:nth-last-child(2){margin-top:1.3em}
-main article p.matita{margin-top:1.5em}
+main article p.matita{margin-top:1.5em;position:relative}
+main article p.matita:after{content:"";position:absolute;right:2%;width:30%;bottom:-.27em;height:.18em;border-top:2px solid currentColor;border-radius:50%;transform:rotate(-2deg)}
 .sfoglia{margin:0 0 clamp(2rem,4vw,3.2rem) var(--binario)}
 .sfoglia a{display:inline-block;color:var(--ocra);font:700 clamp(1.55rem,3vw,2rem)/1.3 Caveat,cursive;text-decoration:none;transform:rotate(-2deg)}
 .sfoglia a:hover,.sfoglia a:focus-visible{color:var(--latte);text-decoration:underline;text-underline-offset:.2em}

@@ -46,21 +46,26 @@ document.addEventListener('keydown', ev => {
     }
   }
 });
-// Un collegamento condiviso apre direttamente il contenuto scelto.
-function openSection() {
-  const target = document.getElementById(location.hash.slice(1));
-  if (target?.tagName === 'DETAILS' && target.closest('#lettori, #testo')) {
-    target.open = true;
+// Anche i vecchi indirizzi della home raggiungono la pagina di lettura.
+function reveal(hash) {
+  if (!hash) return;
+  if (document.body.classList.contains('front') &&
+      /^#(?:testo|striscia|originale|lettori|discussione|scambio-\d+|riga-\d+)$/.test(hash)) {
+    location.replace(document.body.dataset.story + '.html' + hash);
+    return;
+  }
+  const target = document.getElementById(hash.slice(1));
+  for (let node = target; node; node = node.parentElement) {
+    if (node.tagName === 'DETAILS') node.open = true;
   }
 }
-openSection();
-window.addEventListener('hashchange', openSection);
-for (const trigger of document.querySelectorAll('[data-open]')) {
-  trigger.onclick = () => {
-    const target = document.getElementById(trigger.dataset.open);
-    if (target) target.open = true;
-  };
-}
+reveal(location.hash);
+window.addEventListener('hashchange', () => reveal(location.hash));
+// Anche una seconda pressione sullo stesso link riapre le sezioni.
+document.addEventListener('click', event => {
+  const a = event.target.closest('a[href^="#"]');
+  if (a && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) reveal(a.hash);
+}, true);
 const viewer = find('#viewer');
 const notice = find('#notice');
 let timeout;
@@ -284,3 +289,59 @@ for (const logo of document.querySelectorAll('.logo')) {
     observer.observe(logo);
   });
 }
+
+
+// Senza script le puntate precedenti restano accessibili con il riepilogo nativo.
+(() => {
+  const box = document.querySelector('#puntate .issue-search');
+  if (!box) return;
+  const archive = box.closest('#puntate');
+  const input = box.querySelector('input');
+  const clear = box.querySelector('button');
+  const status = box.querySelector('[role="status"]');
+  const past = archive.querySelector('.past-issues');
+  const summary = past.querySelector('summary');
+  const caption = summary.textContent;
+  const normalize = value => value.toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const groups = Array.from(archive.querySelectorAll('.issue-group'), group => {
+    const chapter = group.querySelector('.group-title')?.textContent || '';
+    const rows = Array.from(group.querySelectorAll('.episode'), row => {
+      const title = row.querySelector('.episode-title').textContent;
+      return {row, text:normalize([chapter, title, row.dataset.temi].join(' '))};
+    });
+    return {group, rows, earlier:past.contains(group)};
+  });
+  let searching = false, wasOpen = false;
+  const filter = () => {
+    const query = normalize(input.value);
+    const words = query.split(' ');
+    if (query && !searching) wasOpen = past.open;
+    let total = 0, older = 0;
+    for (const {group, rows, earlier} of groups) {
+      let count = 0;
+      for (const {row, text} of rows) {
+        const match = words.every(word => /^\d{1,3}$/.test(word)
+          ? Number(row.dataset.numero) === Number(word)
+          : text.includes(word));
+        row.hidden = !match;
+        if (match) count++;
+      }
+      group.hidden = count === 0;
+      total += count;
+      if (earlier) older += count;
+    }
+    if (query) past.open = older > 0;
+    else if (searching) past.open = wasOpen;
+    past.hidden = older === 0;
+    summary.textContent = query ? (older === 1 ? 'Una puntata precedente' : older+' puntate precedenti') : caption;
+    clear.hidden = input.value === '';
+    status.textContent = !query ? '' : !total ? 'Nessuna puntata trovata.' :
+      total === 1 ? 'Una puntata trovata.' : total+' puntate trovate.';
+    searching = Boolean(query);
+  };
+  box.hidden = false;
+  input.addEventListener('input', filter);
+  clear.addEventListener('click', () => { input.value = ''; filter(); input.focus(); });
+  filter();
+})();
