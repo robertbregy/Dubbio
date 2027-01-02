@@ -1,4 +1,4 @@
-# Le DISavventure di Dubbio
+# Le avventure di Dubbio
 
 Una rubrica di Robert Bregy. Elio racconta in prima persona quello che succede a casa con suo figlio e con Dubbio, il gatto nero che si siede sul tasto Invio. Il figlio ha scelto di presentarsi di spalle. Trovate tutti e tre in [I personaggi](https://robertbregy.github.io/Dubbio/#chi). Le storie, le strisce, i corti e le scene «Dopo la storia» sono di fantasia. I commenti dei lettori sono riassunti senza nomi e i post originali si leggono su LinkedIn.
 
@@ -29,7 +29,7 @@ Dopo l’ultimo fotogramma della storia, inserire 24 fotogrammi di nero e silenz
 
 La pagina iniziale presenta l’ultima uscita e rimanda agli indirizzi permanenti per racconti, strisce e scambi. Restano visibili le tre uscite più recenti. Le precedenti si consultano anche senza JavaScript. Dalla sesta uscita si attiva la ricerca per titolo, numero, capitolo e tema.
 
-Nel marchio «DIS» rimane sempre visibile. Le tre immagini dei personaggi condividono il file `media/ritratti.webp`, in tre riquadri quadrati affiancati nell’ordine Elio, Dubbio e figlio. Le immagini delle singole battute in `grafica` sono senza firma. Dopo averle aggiornate, eseguire `sh grafica/firma.sh` e controllare i ritagli delle anteprime.
+Nella home e nelle puntate il «dis» è una correzione a penna temporanea. Compare al passaggio del mouse e con il focus da tastiera. Sugli schermi tattili ricompare quando il marchio torna in vista. Nel libro e nelle anteprime il titolo rimane «Le avventure di Dubbio». Le tre immagini dei personaggi condividono il file `media/ritratti.webp`, in tre riquadri quadrati affiancati nell’ordine Elio, Dubbio e figlio. Le immagini delle singole battute in `grafica` sono senza firma. Dopo averle aggiornate, eseguire `sh grafica/firma.sh` e controllare i ritagli delle anteprime.
 
 Per preparare una copia locale con il campo LinkedIn vuoto usare `python3 build.py --anteprima` nella copia di lavoro separata. La compilazione ordinaria richiede il collegamento a ogni post.
 

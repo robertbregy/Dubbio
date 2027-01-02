@@ -128,8 +128,10 @@ for ep in eps:
         assert ep['id']+'.html#'+section in home.links
 for page in [home]+[pages[ep['id']+'.html'] for ep in eps]:
     markup = page.file.read_text()
-    assert 'Le DISavventure di Dubbio, pagina iniziale' in markup
-    assert markup.count('class="ink">DIS<svg') == 3
+    assert 'Le avventure di Dubbio, pagina iniziale' in markup
+    assert 'DISavventure' not in markup and 'class="ink">DIS' not in markup
+    assert markup.count('class="ink" aria-hidden="true"') == 2
+    assert markup.count('class="hand"') == markup.count('class="insert"') == 2
     nav = markup.split('id="voci">')[1].split('</nav>')[0]
     assert '>Vignette</a>' in nav and '>Racconto</a>' in nav and foglio not in nav
     assert ('>Con i lettori</a>' in nav) == ('#lettori' in nav)

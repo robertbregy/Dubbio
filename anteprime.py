@@ -3,15 +3,18 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
-from libro import Libro, registra_caratteri, fit, K, R, GRAY
+from libro import Libro, FILES, fit, width, K, R, GRAY
 from serie import puntata
 
 class Scheda(Libro):
     def __init__(self, directory, data, pdf):
         self.data = data
         self.out = directory.resolve()
-        registra_caratteri(self.out/'font')
+        for face, file in FILES.items():
+            pdfmetrics.registerFont(TTFont(face,str(self.out/'font'/file)))
         self.c = canvas.Canvas(str(pdf), pagesize=(1200,630), invariant=1)
         # Libro.text usa lo stesso riferimento verticale per tutte le edizioni.
         from libro import H
@@ -22,7 +25,7 @@ class Scheda(Libro):
         self.c.setFillColor(HexColor('#fcfbf8'))
         self.c.rect(0,H-630,1200,630,fill=1,stroke=0)
         x=68
-        self.prefisso(x,75,'SansB',21,.7)
+        self.text(x,75,'Le avventure di','SansB',21,tracking=.7)
         self.brand(x-1,130,58)
         lines=ep['apertura'].splitlines()
         sz=min(fit(line,'Fraunces',112,529,-4) for line in lines)

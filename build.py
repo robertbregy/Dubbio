@@ -98,12 +98,12 @@ def title(p):
 def social(p, page=None, caption=None, detail=None, poster=None, home=False):
     url = site if home else f'{site}{p["id"]}.html'
     image = site + resource(f'media/anteprima-{p["id"]}.jpg')
-    heading = title(p) + ' · Le DISavventure di Dubbio'
+    heading = title(p) + ' · Le avventure di Dubbio'
     description = e(p.get('invito', p['domanda'])) + ' ' + e(data['sottotitolo'])
     alt = title(p) + ' ' + e(p['alt'])
     if page:
         url=site+page
-        heading=e(caption)+' · Le DISavventure di Dubbio'
+        heading=e(caption)+' · Le avventure di Dubbio'
         description=e(detail)
         if poster:
             image=site+poster
@@ -111,7 +111,7 @@ def social(p, page=None, caption=None, detail=None, poster=None, home=False):
     return f'''<link rel="canonical" href="{url.partition('?')[0]}">
 <meta property="og:type" content="{'website' if home else 'article'}">
 <meta property="og:locale" content="it_IT">
-<meta property="og:site_name" content="Le DISavventure di Dubbio">
+<meta property="og:site_name" content="Le avventure di Dubbio">
 <meta property="og:title" content="{heading}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
@@ -209,11 +209,8 @@ def conversation(p):
     <b>Elio</b><p>«{e(notes['replica'])}»</p>
     <b>Dubbio</b><p>«{e(notes['finale'])}»</p></div></div></div>'''
 
-def dis():
-    return '<span class="ink">DIS<svg aria-hidden="true" viewBox="0 0 48 8"><path pathLength="1" d="M1 5Q19 1 46 2Q30 3 11 7"/></svg></span>'
-
 def marchio():
-    return f'<a class="logo" href="index.html" aria-label="Le DISavventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le {dis()}avventure di</small> Dubbio<span class="red">.</span></span></a>'
+    return '<a class="logo" href="index.html" aria-label="Le avventure di Dubbio, pagina iniziale"><img src="gatto.svg" width="54" height="47" alt=""><span><small>Le<span class="ink" aria-hidden="true"><svg viewBox="0 0 50 27" class="hand"><path pathLength="1" d="M15 14C11 8 1 19 4 24C7 29 17 14 21 2C18 10 11 26 17 24Q21 23 27 12C20 28 27 28 38 10C37 16 46 20 39 24Q35 26 32 22Q37 24 47 16"/><path pathLength="1" d="M29 6l.5-1"/></svg><svg viewBox="0 0 12 10" class="insert"><path pathLength="1" d="M1 9L6 1L11 8"/></svg></span> avventure di</small> Dubbio<span class="red">.</span></span></a>'
 
 def piega(titolo, contenuto, nota=''):
     if not contenuto: return ''
@@ -295,7 +292,7 @@ def build(p, mode="", quote=None):
     archivio = f'''<section class="wrap archive" id="puntate"><h2>Tutte le puntate<span class="red">.</span></h2>
 {extra}</section>'''
     volume = f'''<section class="dark" id="libro"><div class="wrap duo">
-<div><div class="eyebrow">{icon("leggi")}Il libro</div><h2><span class="book-series">Le {dis()}avventure di</span> Dubbio<span class="red">.</span></h2>
+<div><div class="eyebrow">{icon("leggi")}Il libro</div><h2>Le avventure di Dubbio<span class="red">.</span></h2>
 <p>A sinistra Elio racconta la sua versione. A destra c’è la striscia. Ogni tanto le due versioni coincidono.</p>
 <div class="actions"><a href="{resource('Dubbio.pdf')}" class="btn light" download="Dubbio.pdf">{icon("pdf")}Scarica il PDF</a>
 <a class="line" href="{resource('Dubbio.pdf')}" target="_blank" rel="noopener">Sfoglia il libro</a></div>
@@ -327,7 +324,7 @@ def build(p, mode="", quote=None):
                             piega('Il libro', volume, 'PDF'), piega('Personaggi', personaggi)))
     return f'''<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le DISavventure di Dubbio · {e(p["apertura"].replace(chr(10)," "))} | {author}</title>
+<title>Le avventure di Dubbio · {e(p["apertura"].replace(chr(10)," "))} | {author}</title>
 <meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 {social(p,home=home)}

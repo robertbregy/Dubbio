@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Genera il libro di Dubbio da puntate.json. Dipendenza: reportlab >= 4."""
-from io import BytesIO
 from pathlib import Path
 from serie import indice, puntata
 from typing import NamedTuple
@@ -8,14 +7,12 @@ import argparse
 import json
 import math
 import re
-import struct
-import zlib
 from reportlab import rl_config
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics, pdfdoc
-from reportlab.pdfbase.ttfonts import TTFont, TTFontMaker
+from reportlab.pdfbase.ttfonts import TTFont
 
 rl_config.useA85 = 0  # Mantiene i JPEG originali, senza ricodifica.
 SITE = "https://robertbregy.github.io/Dubbio/"
@@ -23,7 +20,6 @@ W, H, M = 612, 936, 55
 BODY, FIRST, CONT, LAST = 14, 182, 98, H-84
 K, R, GRAY = "#181819", "#d83124", "#504E4B"
 WHITE, LINE, YELLOW = "#ffffff", "#cecec9", "#ffbb29"
-PREFISSO = "Le DISavventure di "
 FILES = {
     "Fraunces": "fraunces/Fraunces_700Bold.ttf",
     "Fine": "fraunces/Fraunces_400Regular.ttf",
@@ -32,23 +28,6 @@ FILES = {
     "Lora": "lora/Lora_400Regular.ttf",
     "LoraB": "lora/Lora_700Bold.ttf",
 }
-
-
-def registra_caratteri(directory):
-    for face, file in FILES.items():
-        pdfmetrics.registerFont(TTFont(face, str(directory/file)))
-    # Lo stesso Caveat del sito. Ricomponi in memoria le tabelle TrueType
-    # del WOFF 1 già distribuito, senza installare o duplicare il carattere.
-    if 'CaveatB' not in pdfmetrics.getRegisteredFontNames():
-        woff = (directory/'caveat/Caveat-Bold.woff').read_bytes()
-        if not woff.startswith(b'wOFF\x00\x01\x00\x00'):
-            raise ValueError('Caveat deve essere in formato WOFF 1 TrueType')
-        ttf = TTFontMaker()
-        for i in range(struct.unpack_from('>H', woff, 12)[0]):
-            tag, pos, n, original = struct.unpack_from('>4sIII', woff, 44+20*i)
-            block = woff[pos:pos+n]
-            ttf.add(tag.decode('ascii'), zlib.decompress(block) if n < original else block)
-        pdfmetrics.registerFont(TTFont('CaveatB', BytesIO(ttf.makeStream())))
 
 
 def width(s, face, size, tracking=0):
@@ -161,7 +140,8 @@ class Libro:
         self.stories = self.data['puntate']
         if not self.stories:
             raise ValueError('Aggiungere almeno una puntata prima di stampare.')
-        registra_caratteri(self.out/'font')
+        for face,path in FILES.items():
+            pdfmetrics.registerFont(TTFont(face,str(self.out/'font'/path)))
         self.gruppi = indice(self.data)
         self.capitoli = {ep['id']: label for label, gruppo in self.gruppi for ep in gruppo}
         self.aperture = {gruppo[0]['id']: i for i,(label,gruppo) in enumerate(self.gruppi) if label}
@@ -183,7 +163,7 @@ class Libro:
         self.c = canvas.Canvas(str(self.file), pagesize=(W,H), pageCompression=1,
                                initialFontName='Sans', pdfVersion=(1,6), invariant=1)
         self.c.setAuthor(self.data['autore'])
-        self.c.setTitle(self.nome_serie() + ' · ' + self.data['sottotitolo'])
+        self.c.setTitle(self.data['titolo'] + ' · ' + self.data['sottotitolo'])
         self.c.setSubject('Edizione del ' + self.data['edizione'])
         self.c.setCreator('Dubbio')
         self.c._doc.Catalog.Lang = pdfdoc.PDFString('it-CH')
@@ -200,27 +180,8 @@ class Libro:
         self.c.drawText(t)
         return length
 
-    def nome_serie(self):
-        return self.data['titolo'].replace('Le avventure di ', PREFISSO, 1)
-
-    def prefisso(self, x, y, font, size, tracking=0, center=False):
-        # La correzione rossa entra nella parola, senza spazi dopo la S.
-        left, right = 'Le ', 'avventure di'
-        pen = size * 1.3
-        advance = width('DIS','CaveatB',pen,-.02*pen)
-        a = width(left,font,size,tracking)
-        if center:
-            x -= (a + advance + width(right,font,size,tracking))/2
-        self.text(x,y,left,font,size,K,tracking=tracking)
-        self.c.saveState()
-        self.c.translate(x+a,H-y-size*.07)
-        self.c.rotate(4.5)
-        self.text(0,H,'DIS','CaveatB',pen,R,tracking=-.02*pen)
-        self.c.restoreState()
-        self.text(x+a+advance,y,right,font,size,K,tracking=tracking)
-
     def brand(self, x, y, size, center=False, ink=K):
-        title = self.nome_serie().removeprefix(PREFISSO)
+        title = self.data['titolo'].removeprefix('Le avventure di ')
         track = -.054*size
         w = width(title,'Fraunces',size,track)
         if center:
@@ -263,10 +224,10 @@ class Libro:
 
     def cover(self):
         self.bookmark('cover','Copertina')
-        has_prefix = self.nome_serie().startswith(PREFISSO)
+        has_prefix = self.data['titolo'].startswith('Le avventure di ')
         self.text(W/2,50 if has_prefix else 74,self.data['autore'].upper(),'SansB',15,K,'center',3.1)
         if has_prefix:
-            self.prefisso(W/2,109,'Fine',37,-.8,center=True)
+            self.text(W/2,109,'Le avventure di','Fine',37,K,'center',-.8)
         self.brand(W/2,238,147,True)
         sub = self.data['sottotitolo']
         self.text(W/2,285,sub,'Fine',fit(sub,'Fine',24,W-2*M),K,'center')
