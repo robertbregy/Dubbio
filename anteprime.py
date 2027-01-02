@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-from reportlab.pdfgen import canvas
+from pdf_accessibile import LibroCanvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
@@ -15,7 +15,7 @@ class Scheda(Libro):
         self.out = directory.resolve()
         for face, file in FILES.items():
             pdfmetrics.registerFont(TTFont(face,str(self.out/'font'/file)))
-        self.c = canvas.Canvas(str(pdf), pagesize=(1200,630), invariant=1)
+        self.c = LibroCanvas(str(pdf), pagesize=(1200,630), invariant=1)
         # Libro.text usa lo stesso riferimento verticale per tutte le edizioni.
         from libro import H
         self.c.translate(0,630-H)

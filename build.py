@@ -7,6 +7,7 @@ from hashlib import sha256
 from serie import indice, puntata, verifica_indirizzi
 from libro import Libro
 import notturno
+from rilascio import attesi, registra, verifica_dist, verifica_impronte, verifica_uscite
 
 root = Path(__file__).resolve().parent
 dist = root/'dist'
@@ -14,10 +15,16 @@ site = 'https://robertbregy.github.io/Dubbio/'
 data = json.loads((root/'puntate.json').read_text(encoding='utf8'))
 eps = data['puntate']
 verifica_indirizzi(eps)
+anteprima = '--anteprima' in sys.argv
+verifica_uscite(eps, anteprima)
+verifica_dist(dist, eps, anteprima, prima=True)
+if '--solo-web' in sys.argv and not anteprima:
+    verifica_impronte(dist, attesi(eps), solo_risorse=True)
+documento = '<html lang="it" data-anteprima>' if anteprima else '<html lang="it">'
+robots = '<meta name="robots" content="noindex,nofollow,noarchive">' if anteprima else ""
 gruppi = indice(data)
 graffi = notturno.margini(eps)
 for p in eps:
-    assert p['link'].startswith('https://') or (not p['link'] and '--anteprima' in sys.argv)
     if 'in_evidenza' in p:
         assert 1 <= p['in_evidenza'] <= len(p['lettori'])
     for number, replies in p.get('repliche', {}).items():
@@ -101,6 +108,9 @@ def social(p, page=None, caption=None, detail=None, poster=None, home=False):
     heading = title(p) + ' · Le avventure di Dubbio'
     description = e(p.get('invito', p['domanda'])) + ' ' + e(data['sottotitolo'])
     alt = title(p) + ' ' + e(p['alt'])
+    if home:
+        heading = e(data['titolo']) + ' · ' + e(data['autore'])
+        description = 'Un papà, suo figlio e un gatto nero seduto sul tasto Invio. Storie, strisce e corti di ' + e(data['autore']) + '.'
     if page:
         url=site+page
         heading=e(caption)+' · Le avventure di Dubbio'
@@ -108,7 +118,10 @@ def social(p, page=None, caption=None, detail=None, poster=None, home=False):
         if poster:
             image=site+poster
             alt=e(caption)
-    return f'''<link rel="canonical" href="{url.partition('?')[0]}">
+    if anteprima:
+        return f'<meta name="description" content="{description}">'
+    return f'''<meta name="description" content="{description}">
+<link rel="canonical" href="{url.partition('?')[0]}">
 <meta property="og:type" content="{'website' if home else 'article'}">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Le avventure di Dubbio">
@@ -234,6 +247,7 @@ def build(p, mode="", quote=None):
     minutes=math.ceil(len(' '.join(p.get('racconto') or p['testo']).split())/200)
     # Dalla home si legge e si riprende la puntata al suo indirizzo permanente.
     home = mode == 'home'
+    page_title = e(data['titolo']) if home else title(p) + ' · ' + e(data['titolo'])
     read_url = p['id'] + '.html#testo' if home else '#testo'
     extra=archive(p,home)
     to_readers=''
@@ -280,7 +294,7 @@ def build(p, mode="", quote=None):
 <aside id="striscia">
 <div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{resource(p["fumetto"])}" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
 <a href="{resource(p["fumetto"])}" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{webp(p["fumetto"])}" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
-<details class="script"><summary>Leggi la striscia in testo</summary><p>{e(p["descrizione"])}</p></details>
+<details id="trascrizione-striscia" class="script"><summary>Leggi la striscia in testo</summary><p>{e(p["descrizione"])}</p></details>
 </aside>
 <div class="after-story">{next_episode}{to_readers}</div>
 </section>''' if not home else ''
@@ -323,9 +337,8 @@ def build(p, mode="", quote=None):
                             gallery(p, False), piega('Puntate', archivio),
                             piega('Il libro', volume, 'PDF'), piega('Personaggi', personaggi)))
     return f'''<!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Le avventure di Dubbio · {e(p["apertura"].replace(chr(10)," "))} | {author}</title>
-<meta name="description" content="{e(data["sottotitolo"])} {question} Una rubrica di {author}.">
+{documento}<head><meta charset="utf-8">{robots}<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{page_title} | {author}</title>
 <meta name="author" content="{author}"><meta name="theme-color" content="#fcfbf8">
 {social(p,home=home)}
 <link rel="icon" type="image/svg+xml" href="gatto.svg"><link rel="preload" href="font/fraunces/Fraunces_700Bold.ttf" as="font" type="font/ttf" crossorigin>
@@ -416,7 +429,7 @@ def raccolta():
     cover=resource('media/raccolta.jpg') if (dist/'media/raccolta.jpg').exists() else None
     meta=social(eps[-1], 'vignette.html', heading, 'Tutte le vignette di Robert Bregy, raccolte per capitolo.',cover)
     return f'''<!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{documento}<head><meta charset="utf-8">{robots}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{heading} · Vignette di {e(data['autore'])}</title>{meta}
 <link rel="icon" href="gatto.svg"><link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('corti.js')}"></script></head>
 <body class="single raccolta" id="inizio"><header class="wrap head">{marchio()}<a class="line" href="index.html#puntate">Tutte le puntate</a></header>
@@ -461,7 +474,7 @@ def standalone(p,logo,quote,minutes):
         key,line,frame=quote
         page=quote_url(*quote)
         caption='«'+line+'»'
-        meta=social(p,page,caption,'I dubbi di Dubbio · '+' '.join(p['apertura'].split()),quote_preview(*quote))
+        meta=social(p,page,caption,caption+' Una vignetta di '+data['autore']+' dalla puntata «'+' '.join(p['apertura'].split())+'».',quote_preview(*quote))
         scene=p.get('scene',{}).get(key,'')
         alt=(e(scene)+' '+e(caption)).strip()
         body=f'''<img class="panel" width="720" height="900" src="{panel_url(frame)}" alt="{alt}">'''
@@ -485,7 +498,7 @@ def standalone(p,logo,quote,minutes):
 <button hidden class="link" data-send="{page}" data-caption="{e(caption)}">{icon('condividi')}Condividi il corto</button></div>
 {extras}'''
     return f'''<!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{documento}<head><meta charset="utf-8">{robots}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(caption)} · Dubbio</title>{meta}
 <link rel="icon" href="gatto.svg"><link rel="stylesheet" href="{resource('stile.css')}"><script defer src="{resource('corti.js')}"></script></head>
 <body class="single" data-story="{slug}" data-next="{successor(p)}"><header class="wrap head">{logo}<a class="line" href="{'vignette.html#vignetta-'+key if quote else 'index.html#puntate'}">{back}</a></header>
@@ -506,3 +519,8 @@ for p in eps:
 (dist/'vignette.html').write_text(raccolta(),encoding='utf8')
 notturno.genera(dist, resource)
 (dist/'.nojekyll').touch()
+nomi = verifica_dist(dist, eps, anteprima)
+if not anteprima:
+    if '--solo-web' in sys.argv:
+        verifica_impronte(dist, nomi, solo_risorse=True)
+    registra(dist, nomi)

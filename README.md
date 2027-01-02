@@ -31,7 +31,9 @@ La pagina iniziale presenta l’ultima uscita e rimanda agli indirizzi permanent
 
 Nella home e nelle puntate il «dis» è una correzione a penna temporanea. Compare al passaggio del mouse e con il focus da tastiera. Sugli schermi tattili ricompare quando il marchio torna in vista. Nel libro e nelle anteprime il titolo rimane «Le avventure di Dubbio». Le tre immagini dei personaggi condividono il file `media/ritratti.webp`, in tre riquadri quadrati affiancati nell’ordine Elio, Dubbio e figlio. Le immagini delle singole battute in `grafica` sono senza firma. Dopo averle aggiornate, eseguire `sh grafica/firma.sh` e controllare i ritagli delle anteprime.
 
-Per preparare una copia locale con il campo LinkedIn vuoto usare `python3 build.py --anteprima` nella copia di lavoro separata. La compilazione ordinaria richiede il collegamento a ogni post.
+Per preparare una copia locale con il campo LinkedIn vuoto usare `python3 build.py --anteprima` nella copia di lavoro separata. La compilazione ordinaria richiede il collegamento a ogni post e controlla che numeri e identificativi delle puntate coincidano con le uscite approvate in `pubblicate.json`. Aggiungere una voce a questo elenco solo quando la pubblicazione della puntata è autorizzata. Tenere separata la copia di lavoro privata. L’opzione `--anteprima` disattiva la condivisione e contrassegna le pagine della serie per escluderle dal rilascio. Per controllarle usare `python3 -B tests/QA_sito.py --anteprima`.
+
+`rilascio.py` calcola i file consentiti a partire dalle puntate e dalle risorse comuni. La compilazione e i test si fermano anche nel caso di file senza link. Conservare le risorse dismesse in `archivio/`, fuori da `dist/`. La compilazione pubblica registra le impronte SHA-256 dei file in `distribuzione.json`. Prima del rilascio controllare le modifiche al registro e includerlo nel commit. La modalità `--solo-web` rifiuta di riutilizzare un libro, un carattere o un file multimediale che non corrisponda all’ultima compilazione pubblica. La modalità `--anteprima` lascia inalterato il registro.
 
 
 Ogni uscita è una puntata e mantiene il proprio numero nella serie. Il titolo della puntata in `apertura` resta lo stesso sulla copertina, nel sito, nel libro, nell’indice e nei segnalibri del PDF. Il titolo letterario di Elio, `titolo_racconto`, lo accompagna come sottotitolo. Il campo `invito` apre la scena in copertina e nelle condivisioni senza anticipare la battuta. Nel libro la narrazione è composta in Lora a 14,25 punti, i dialoghi hanno un rientro e l’ultima battuta breve è seguita da un’impronta. I racconti lunghi proseguono su più pagine. Il finale rimane a sinistra della striscia.
@@ -45,7 +47,7 @@ Un capitolo raccoglie le puntate che trattano uno stesso tema. In `puntate.json`
 1. Inserire le nuove immagini e l’eventuale video con trascrizione in `dist/media/`.
 2. Aggiungere una voce alla fine di `puntate` in `puntate.json` sul modello della puntata zero. Dare un identificativo unico in lettere minuscole, numeri e trattini. Aggiornare anche la data dell’edizione. Il campo `racconto` contiene la scena in prima persona, `testo` la scena «Dopo la storia», `domanda_post` la battuta da condividere e `lettori` gli scambi coi lettori. Il campo facoltativo `in_evidenza` indica il numero (a partire da 1) dello scambio da aprire in cima. Lasciare gli scambi nel loro ordine originale per preservare i collegamenti condivisi. La versione negli indirizzi di video, trascrizioni, fogli di stile e script dipende dal contenuto del file. Verificare che il papà si chiami Elio anche nei fumetti, nei corti, nei testi alternativi e nelle trascrizioni. Robert firma la rubrica. L’indice si aggiorna automaticamente.
 3. Usare Python 3.10 o successivo, installare Poppler con il comando `pdftoppm` disponibile e installare le dipendenze con `python3 -m pip install -r requirements.txt`.
-4. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Il modulo `anteprime.py` impagina le immagini da 1200 × 630 pixel per i collegamenti condivisi. Controllare che il titolo entri nelle due righe di `apertura`. In caso di cambio di dominio aggiornare `SITE` in `libro.py` e `site` in `build.py`. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
+4. Per le prove in una copia separata eseguire `python3 build.py --anteprima`. Quando la puntata è autorizzata, completare il link LinkedIn e aggiornare `pubblicate.json` nel progetto pubblico. Eseguire `python3 build.py`. Il programma genera una pagina per ciascuna puntata, porta l’ultima in apertura, aggiorna il PDF e rigenera le miniature. Il modulo `anteprime.py` impagina le immagini da 1200 × 630 pixel per i collegamenti condivisi. Controllare che il titolo entri nelle due righe di `apertura`. In caso di cambio di dominio aggiornare `SITE` in `libro.py` e `site` in `build.py`. Controllare la resa di ogni pagina prima della pubblicazione. Per aggiornare solo le pagine web usare `python3 build.py --solo-web`.
 
 ### Note di Dubbio e vignette
 
@@ -57,14 +59,21 @@ Ogni vignetta mantiene un identificativo unico in tutta la raccolta. Il sito ver
 
 ## Verifiche prima della pubblicazione
 
+Il libro include una struttura logica in italiano, le trascrizioni delle strisce e i rimandi etichettati. Per i controlli del PDF usare gli strumenti Poppler (`pdftoppm`, `pdftotext`, `pdfinfo`). Per verificare i corti servono FFmpeg e ffprobe. La sigla di riferimento misura circa −12,5 LUFS nei sei secondi finali del file di distribuzione.
+
 ```sh
 python3 build.py &&
 python3 -B tests/QA_sito.py &&
+python3 -B tests/QA_rilascio.py &&
 python3 -B tests/QA_libro.py &&
+python3 -B tests/QA_accessibilita.py &&
+node tests/QA_galleria.cjs &&
 node tests/QA_lettura.cjs &&
 node tests/QA_rarita.cjs &&
 node tests/QA_notte.cjs
 ```
+
+Verificare inoltre ogni nuovo montaggio con `python3 -B tests/QA_sigla.py percorso/del/corto.mp4`. Senza argomenti il comando misura tutti i corti. La verifica segnala anche se la sigla di una versione precedente ha un volume diverso dal riferimento.
 
 ## Pubblicare
 
@@ -72,11 +81,12 @@ Il ramo `main` contiene sorgenti e sito. Il ramo `gh-pages` contiene solo quanto
 
 ```sh
 git fetch origin &&
-pub=$(git commit-tree origin/main:dist -p origin/gh-pages -m "Pubblica Dubbio") &&
+albero=$(python3 -B rilascio.py --git origin/main) &&
+pub=$(git commit-tree "$albero" -p origin/gh-pages -m "Pubblica Dubbio") &&
 git push origin "$pub:refs/heads/gh-pages"
 ```
 
-Il nuovo commit conserva la cronologia del ramo di pubblicazione. Se Git rifiuta l’aggiornamento, verificare le modifiche al ramo prima di riprovare.
+Il controllo confronta l’elenco autorizzato e i file locali con il commit che si sta per pubblicare. Il nuovo commit conserva la cronologia del ramo di pubblicazione. Se Git rifiuta l’aggiornamento, verificare le modifiche al ramo prima di riprovare.
 
 I caratteri Fraunces, DM Sans e Lora sono distribuiti con le rispettive licenze OFL in `dist/font/`. Non servono servizi esterni per mostrare caratteri, immagini o video.
 

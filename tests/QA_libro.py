@@ -16,6 +16,7 @@ def check(folder, data):
     (folder/'puntate.json').write_text(json.dumps(data), encoding='utf-8')
     book = Libro(folder)
     rendered = book.generate()
+    subprocess.check_call([sys.executable, '-B', root/'tests/QA_accessibilita.py', folder])
     content = subprocess.check_output(
         ['pdftotext', '-layout', '-enc', 'UTF-8', str(rendered), '-'], text=True
     )
@@ -51,6 +52,7 @@ def check(folder, data):
 with TemporaryDirectory() as scratch:
     folder = Path(scratch)
     shutil.copytree(root/'dist'/'font', folder/'dist'/'font')
+    shutil.copyfile(root/'pubblicate.json', folder/'pubblicate.json')
     data = json.loads((root/'puntate.json').read_text(encoding='utf-8'))
     stories = data['puntate']
     images = {ep[k] for ep in stories for k in ('illustrazione','fumetto')}
@@ -80,5 +82,6 @@ with TemporaryDirectory() as scratch:
         {'titolo':f'Gruppo {i}', 'puntate':[ep['id'] for ep in stories[i::3]]}
         for i in range(2)
     ]
+    (folder/'pubblicate.json').write_text(json.dumps([[ep['numero'],ep['id']] for ep in stories]), encoding='utf8')
     proof = check(folder, data)
     assert len(proof.indici) > 1 and len(proof.fogli['prova-4']) > 1

@@ -1,8 +1,23 @@
 (() => {
   const dialog = document.querySelector('#viewer');
   const notice = document.querySelector('#notice');
-  let timer;
+  const preview = document.documentElement?.hasAttribute?.('data-anteprima');
+  const timers = new WeakMap();
+  function clearFeedback(status) {
+    clearTimeout(timers.get(status));
+    timers.delete(status);
+    status.textContent = '';
+  }
+  function copied(status) {
+    // La pagina e il lettore hanno avvisi distinti, con scadenze indipendenti.
+    if (status === notice && typeof window.notify === 'function') return window.notify('Link copiato',2400);
+    clearFeedback(status);
+    status.textContent = 'Link copiato';
+    timers.set(status,setTimeout(() => clearFeedback(status),2400));
+  }
   async function send(path, caption) {
+    if (preview) return;
+    const status = dialog?.open ? dialog.querySelector('.feedback') : notice;
     const url = new URL(path, location.protocol === 'file:' ? 'https://robertbregy.github.io/Dubbio/' : location.href).href;
     if (navigator.share) {
       try {
@@ -12,18 +27,30 @@
     }
     try {
       await navigator.clipboard.writeText(url);
-      const status = dialog?.open ? dialog.querySelector('.feedback') : notice;
-      status.textContent = 'Link copiato';
-      clearTimeout(timer);
-      timer = setTimeout(() => status.textContent = '',2400);
+      if (status === notice || dialog?.open) copied(status);
     } catch { window.prompt('Copia il collegamento',url); }
   }
   for (const button of document.querySelectorAll('[data-send]')) {
-    button.hidden = false;
+    button.hidden = !!preview;
+    if (preview) continue;
     button.onclick = () => send(button.dataset.send,button.dataset.caption);
   }
   window.setupFilm = (video,slug,next,after) => {
-    if (dialog) dialog.querySelector('.clipshare').onclick = () =>
+    const fallback = () => {
+      const holder = video.parentElement;
+      if (!holder) return;
+      const link = document.createElement('a');
+      link.className = 'line fallback';
+      link.href = video.currentSrc || video.src;
+      link.textContent = 'Apri il video direttamente';
+      const focused = document.activeElement === video;
+      holder.replaceChildren(link);
+      if (focused) link.focus({preventScroll:true});
+    };
+    // Nella pagina autonoma il caricamento può fallire prima dello script.
+    if (video.error) return fallback();
+    video.addEventListener('error',fallback,{once:true});
+    if (dialog && !preview) dialog.querySelector('.clipshare').onclick = () =>
       send('corto-'+slug+'.html',video.getAttribute('aria-label'));
     video.addEventListener('ended',() => {
       const holder = video.parentElement;
@@ -75,18 +102,53 @@
   function connectViewer(viewer) {
     const find = selector => viewer.querySelector(selector);
     const content = find('.content'), txt = find('.transcript');
-    const closeViewer = () => viewer.close();
-    find('.bar button').onclick = closeViewer;
-    viewer.addEventListener('click', ev => { if(ev.target === viewer) closeViewer() });
-    viewer.onclose = () => {
+    const close = find('.bar button');
+    let zoom, opener;
+    function dismiss() {
+      const trigger = opener;
+      viewer.close();
+      trigger?.focus({preventScroll:true});
+    }
+    close.autofocus = true;
+    close.onclick = dismiss;
+    viewer.addEventListener('cancel', ev => { ev.preventDefault(); dismiss() });
+    viewer.addEventListener('click', ev => { if (ev.target === viewer) dismiss() });
+    const resetViewer = () => {
+      if (viewer.open) return;
+      opener = undefined;
       content.querySelector('video')?.pause();
       content.replaceChildren();
-      viewer.querySelector(".feedback").textContent = "";
+      if (zoom) {
+        content.removeAttribute('tabindex');
+        zoom.remove();
+        zoom = undefined;
+      }
+      clearFeedback(find('.feedback'));
       document.documentElement.classList.remove('gallery');
     };
+    viewer.onclose = resetViewer;
+    // Solo Esc, «Chiudi» e il tocco esterno tornano al comando iniziale.
+    // Indietro o una nuova ancora hanno una destinazione propria.
+    function navigated() {
+      if (!viewer.open) return;
+      viewer.close();
+      document.documentElement.classList.remove('gallery');
+      const hash = window.location.hash;
+      window.requestAnimationFrame(() => {
+        if (viewer.open || window.location.hash !== hash) return;
+        const target = hash && document.getElementById(hash.slice(1));
+        if (!target) return;
+        if (target.tabIndex < 0) target.tabIndex = -1;
+        target.focus({preventScroll:true});
+      });
+    }
+    window.addEventListener('popstate', navigated);
+    window.addEventListener('hashchange', navigated);
+    window.addEventListener('pagehide', () => { if (viewer.open) viewer.close() });
     for (const item of document.querySelectorAll('[data-film],[data-image]')) {
       item.onclick = ev => {
-        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || !viewer.showModal) return;
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || !viewer.showModal) return;
+        if (!viewer.open && zoom) resetViewer();
         ev.preventDefault();
         const isFilm = item.hasAttribute('data-film');
         const source = item.dataset.film || item.href;
@@ -100,28 +162,35 @@
           elem.controls = true;
           elem.playsInline = true;
           elem.setAttribute('aria-label',title);
-          elem.onerror = () => {
-            if (elem.parentNode !== content) return;
-            const link = document.createElement('a');
-            link.className = 'line fallback';
-            link.href = source;
-            link.textContent = 'Apri il video direttamente';
-            content.replaceChildren(link);
-          };
+          window.setupFilm(elem,item.dataset.slug,item.dataset.next,item.dataset.after);
         } else {
-          elem.alt = item.querySelector('img')?.alt || title;
-          elem.tabIndex = 0;
-          elem.setAttribute("role","button");
-          elem.setAttribute("aria-label","Attiva o disattiva lo zoom");
-          elem.onclick = () => elem.setAttribute("aria-pressed", String(elem.classList.toggle("large")));
-          elem.onkeydown = event => { if (["Enter"," "].includes(event.key)) {event.preventDefault(); elem.click()} };
+          // Anche «Ingrandisci», che non contiene un’immagine, apre la striscia
+          // con la sua descrizione. Il comando di zoom è un pulsante separato.
+          const art = item.querySelector('img') || item.closest('aside')?.querySelector('.art img');
+          elem.alt = art?.alt || title;
+          elem.id = 'immagine-aperta';
+          zoom = document.createElement('button');
+          zoom.type = 'button';
+          zoom.textContent = 'Zoom';
+          zoom.className = 'zoom';
+          zoom.setAttribute('aria-controls',elem.id);
+          zoom.setAttribute('aria-pressed','false');
+          zoom.onclick = elem.onclick = () => {
+            const large = elem.classList.toggle('large');
+            zoom.setAttribute('aria-pressed',String(large));
+            content.tabIndex = large ? 0 : -1;
+            if (!large) content.scrollTop = content.scrollLeft = 0;
+          };
+          close.before(zoom);
         }
-        if (isFilm) window.setupFilm(elem,item.dataset.slug,item.dataset.next,item.dataset.after);
-        find('.clipshare').hidden = !isFilm;
+        find('.clipshare').hidden = !isFilm || !!preview;
         elem.src = source;
         content.replaceChildren(elem);
         document.documentElement.classList.add('gallery');
-        if (!viewer.open) viewer.showModal();
+        if (!viewer.open) {
+          opener = item;
+          viewer.showModal();
+        }
         if (isFilm) elem.play().catch(() => {});
       };
     }
@@ -129,6 +198,27 @@
   if (dialog?.showModal) connectViewer(dialog);
   const solo = document.querySelector('.screen video');
   if (solo) window.setupFilm(solo,document.body.dataset.story,document.body.dataset.next,solo.dataset.after);
+  // Se manca spazio, l’ultima vignetta e la trascrizione devono scorrere
+  // con il racconto. Misuriamo anche quando il testo o i caratteri cambiano.
+  const strip = document.querySelector('aside#striscia');
+  if (strip && typeof ResizeObserver !== 'undefined') {
+    const fit = () => {
+      const top = parseFloat(getComputedStyle(strip).top) || 0;
+      const room = Math.min(innerHeight, window.visualViewport?.height ?? innerHeight);
+      strip.classList.toggle('fits',strip.offsetHeight + top + 10 <= room);
+    };
+    new ResizeObserver(fit).observe(strip);
+    window.addEventListener('resize',fit);
+    window.visualViewport?.addEventListener('resize',fit);
+    fit();
+    const transcript = strip.querySelector('details');
+    transcript?.addEventListener('toggle',() => {
+      fit();
+      if (transcript.open && transcript.getBoundingClientRect().top < 0) {
+        transcript.scrollIntoView({block:'start'});
+      }
+    });
+  }
   const cat = document.querySelector('.farewell img');
   const logo = document.querySelector('header .logo img');
   if (!cat || !logo) return;

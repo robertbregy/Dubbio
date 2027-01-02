@@ -10,9 +10,15 @@ import sys, json, re
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
 from serie import verifica_indirizzi
+from rilascio import verifica_uscite, verifica_dist, verifica_impronte
 dist = root / 'dist'
 eps = json.loads((root / 'puntate.json').read_text(encoding='utf-8'))['puntate']
 verifica_indirizzi(eps)
+anteprima = '--anteprima' in sys.argv
+verifica_uscite(eps, anteprima)
+nomi = verifica_dist(dist, eps, anteprima)
+if not anteprima:
+    verifica_impronte(dist, nomi)
 foglio = 'secondo-dubbio-buona-la-prima.html'
 for nome in ['index','vignette','secondo-dubbio',foglio[:-5],eps[0]['id'],'corto-'+eps[0]['id']]:
     probe = deepcopy(eps)
@@ -108,7 +114,7 @@ for p in reversed(eps):
     all_panels.extend(panel_files)
     assert 'vignette.html' in page.links and '#originale' not in page.links
     assert all('riga-'+str(i+1) in page.ids for i,_ in enumerate(p['racconto']))
-    assert 'originale' in page.ids and 'puntate' in page.ids
+    assert {'originale','puntate','trascrizione-striscia'}.issubset(page.ids)
     assert page.links.count(foglio)==1
     originale = p['fumetto']
     copia = str(Path(originale).with_suffix('.webp'))
@@ -141,3 +147,26 @@ for page in [home]+[pages[ep['id']+'.html'] for ep in eps]:
 assert pages['index.html'].panels == all_panels[:3]
 assert Counter(pages['vignette.html'].panels)==Counter(all_panels)
 print(f'OK · {len(pages)} pagine, {n} destinazioni, {len(all_panels)} vignette, integrità degli indirizzi e note dopo i titoli.')
+
+# Una descrizione per destinazione. Il taccuino resta escluso.
+from html import unescape
+titoli, descrizioni, canonici = set(), set(), set()
+for name, page in pages.items():
+    markup = page.file.read_text(encoding='utf8')
+    if name in (foglio, 'secondo-dubbio.html'):
+        assert 'noindex,nofollow' in markup and 'og:image' not in markup
+        continue
+    for pattern, valori in ((r'<title>(.*?)</title>', titoli),
+                             (r'<meta name="description" content="([^"]+)">', descrizioni)):
+        unici = [unescape(v).strip() for v in re.findall(pattern, markup)]
+        assert len(unici) == 1 and unici[0] and unici[0] not in valori, (name, unici)
+        valori.add(unici[0])
+    if anteprima:
+        assert 'noindex,nofollow' in markup and 'og:url' not in markup and 'rel="canonical"' not in markup, name
+    else:
+        assert 'noindex' not in markup and 'data-anteprima' not in markup
+        canonical = re.findall(r'<link rel="canonical" href="([^"]+)">',markup)
+        assert len(canonical) == 1 and canonical[0] not in canonici, name
+        canonici.add(canonical[0])
+        assert 'og:image:alt' in markup and 'twitter:card' in markup
+print(f'OK · {len(titoli)} titoli e descrizioni distinti, anteprima={anteprima}')
