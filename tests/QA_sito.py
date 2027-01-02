@@ -110,6 +110,13 @@ for p in reversed(eps):
     assert all('riga-'+str(i+1) in page.ids for i,_ in enumerate(p['racconto']))
     assert 'originale' in page.ids and 'puntate' in page.ids
     assert page.links.count(foglio)==1
+    originale = p['fumetto']
+    copia = str(Path(originale).with_suffix('.webp'))
+    def versionato(percorso):
+        return percorso+'?v='+impronta(dist/percorso)[:10]
+    assert page.links.count(versionato(originale)) == 2
+    assert page.links.count(versionato(copia)) == 1
+    assert page.links.count(versionato('media/ritratti.webp')) == 2
     assert 'data-film=' in page.file.read_text().split('class="story-end"')[1].split('</article>')[0] or not p.get('video')
 assert pages['index.html'].panels == all_panels[:3]
 assert Counter(pages['vignette.html'].panels)==Counter(all_panels)

@@ -263,8 +263,8 @@ def build(p, mode="", quote=None):
 <p class="subtitle">{puntata(p)} · {e(p["titolo_racconto"])} · Racconta Elio</p>
 {selection}{prose}{story_end(p) if prose else ''}{left}</article>
 <aside id="striscia">
-<div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
-<a href="{e(p["fumetto"])}?v=elio" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{webp(p["fumetto"])}" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
+<div class="comic-head"><h3>{icon("striscia")}La striscia</h3><a href="{resource(p["fumetto"])}" data-image data-info="La striscia di Dubbio" class="link">{icon("zoom")}Ingrandisci</a></div>
+<a href="{resource(p["fumetto"])}" data-image data-info="La striscia di Dubbio" class="art"><img loading="lazy" src="{webp(p["fumetto"])}" width="1024" height="1536" alt="{e(p["descrizione"])}"></a>
 <details class="script"><summary>Leggi la striscia in testo</summary><p>{e(p["descrizione"])}</p></details>
 </aside>
 <div class="after-story">{next_episode}{to_readers}</div>
@@ -289,13 +289,13 @@ def build(p, mode="", quote=None):
 <section id="chi" class="wrap cast" aria-labelledby="personaggi">
 <h2 id="personaggi">I personaggi<span class="red">.</span></h2>
 <div class="portraits">
-<article id="elio"><div class="portrait"><img src="{webp("media/risposta-aperta.jpg")}" alt="" loading="lazy"></div>
+<article id="elio"><div class="portrait"><img src="{resource("media/ritratti.webp")}" alt="" loading="lazy"></div>
 <div><h3>Elio</h3><p class="speaker"><a href="secondo-dubbio-buona-la-prima.html" rel="nofollow">Secondo Dubbio</a></p></div>
 <p>«È il papà che abita a casa mia. A tavola dice sempre a suo figlio di mettere via il telefono. Ieri il bambino gli ha chiesto che ore fossero. Elio ha preso il telefono. Sono passati venti minuti e ancora non sappiamo che ore sono.»</p></article>
 <article id="dubbio"><div class="portrait"><img src="{webp('media/quiz.jpg',320)}" alt="" loading="lazy"></div>
 <div><h3>Dubbio</h3><p class="speaker">Secondo Elio</p></div>
 <p>«L’ho disegnato per fare gli auguri di Natale. Il giorno dopo è uscito dallo schermo e si è seduto sul tasto Invio. Per farlo spostare devo spiegargli cosa sto per mandare e a chi. A volte, quando ho finito di spiegarglielo, cancello tutto.»</p></article>
-<article id="figlio"><div class="portrait"><img src="{webp("media/risposta-aperta.jpg")}" alt="Il bambino di spalle." loading="lazy"></div>
+<article id="figlio"><div class="portrait"><img src="{resource("media/ritratti.webp")}" alt="Il bambino di spalle." loading="lazy"></div>
 <div><h3>Il figlio</h3><p class="speaker">Con parole sue</p></div>
 <p>«Papà dice che nella mia foto si vede solo la nuca. Lo so. L’ho scelta io. A Dubbio ho detto di scegliere la sua. È da ieri che mi chiede se secondo me si vede che ha un baffo storto.»</p></article>
 </div>
